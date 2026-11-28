@@ -1,0 +1,57 @@
+/* 3D Атлас · «Чертежи и документы» по макету. Только токены. */
+.docs-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.docs-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.docs-albums { display: flex; flex-direction: column; overflow: hidden; }
+.docs-h { display: flex; align-items: baseline; justify-content: space-between; padding: 18px 20px 12px; }
+.docs-h h2, .docs-h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.docs-h2 { padding: 18px 20px 12px; }
+.muted { font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.album-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 150px 96px; gap: 14px; align-items: center; padding: 11px 20px; border-top: 1px solid #EEF1F5; }
+.album-code { justify-self: start; font-size: var(--fs-13); font-weight: 600; color: var(--brand); padding: 3px 8px; border-radius: var(--radius-s); background: var(--brand-tint); }
+.album-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.album-name { font-size: var(--fs-14); font-weight: 500; }
+.album-rem { font-size: var(--fs-13); font-weight: 500; text-decoration: none; font-variant-numeric: tabular-nums; }
+.docs-alert { margin: 12px 20px 18px; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); background: var(--sig-high-bg); font-size: var(--fs-13); line-height: 1.45; }
+.docs-alert-dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--sig-high); }
+.docs-alert a { font-weight: 600; }
+.docs-row { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-top: 1px solid #EEF1F5; }
+.docs-t { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; font-size: var(--fs-14); }
+.docs-more { font-size: var(--fs-13); font-weight: 600; text-decoration: none; }
+.docs-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #EEF1F5; border-top: 1px solid #EEF1F5; }
+.docs-tiles a { display: flex; flex-direction: column; gap: 2px; padding: 12px 20px; background: var(--surface); text-decoration: none; font-size: var(--fs-14); }
+body.has-shell .docs-tiles a { color: var(--ink); }
+.docs-tiles a:hover { background: var(--page); }
+.docs-dev { border-top: 1px solid #EEF1F5; padding: 12px 20px; font-size: var(--fs-13); }
+.docs-dev summary { font-size: var(--fs-14); font-weight: 600; color: var(--muted); cursor: pointer; min-height: 32px; }
+.docs-dev ul { margin: 8px 0; padding-left: 18px; line-height: 1.6; overflow-wrap: anywhere; }
+.docs-dev h3 { font-size: var(--fs-13); margin: 12px 0 4px; }
+@media (max-width: 1100px) { .docs-grid { grid-template-columns: 1fr; } }
+@media (max-width: 850px) {
+  .album-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .album-rem { grid-column: 2; }
+  .album-row .pbtn { grid-column: 2; justify-self: start; min-height: 44px; }
+  .docs-row { flex-wrap: wrap; }
+  .docs-row .pbtn, .docs-more { min-height: 44px; display: inline-flex; align-items: center; }
+  .docs-tiles { grid-template-columns: 1fr; }
+  .docs-tiles a, .docs-dev summary { min-height: 44px; }
+  .tabs-seg { width: 100%; } .tabs-seg a { flex: 1 1 auto; justify-content: center; }
+}
+
+/* V12.0 · 0.5: на сайте большой PDF альбома делится на части (сборка C, package-links.js: «Открыть · часть 1 / часть 2»).
+   Части — в одной строке с альбомом, надписи не выходят за кнопку. */
+.album-row a[data-pkg-parts] { white-space: nowrap; width: auto; }
+.album-row:has(a[data-pkg-parts]) { grid-template-columns: 76px minmax(0, 1fr) 150px max-content max-content max-content; }
+@media (max-width: 850px) {
+  .album-row:has(a[data-pkg-parts]) { grid-template-columns: 64px max-content max-content minmax(0, 1fr); row-gap: 6px; column-gap: 8px; }
+  .album-row:has(a[data-pkg-parts]) .album-t, .album-row:has(a[data-pkg-parts]) .album-rem { grid-column: 2 / -1; }
+  .album-row:has(a[data-pkg-parts]) .pbtn { grid-column: auto; }
+  .album-row:has(a[data-pkg-parts]) .album-rem + .pbtn { grid-column: 2; }
+}
+
+@media (min-width: 851px) and (pointer: fine) {
+  body.has-shell .album-row .pbtn, body.has-shell .docs-row .pbtn, .docs-more {
+    min-height: 34px;
+    height: auto;
+    padding-block: 4px;
+  }
+}
