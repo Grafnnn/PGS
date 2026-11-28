@@ -2206,6 +2206,13 @@ const releases = {
     sha256: "7115f13647048cc9a6f316b481ba25b33be1a3c91ac3d76d6fd71042b5c48d1b",
     manifestSha256: "28a54194b8e2f7f4ebc40b6648422602b116a7177e633f036cefe385d01595a9"
   },
+  "proizvodstvenny-korpus-r1-2": {
+    release: "R1.2", directory: "3D_\u0410\u0442\u043b\u0430\u0441", assetDirectory: "proizvodstvenny-korpus-r1-2",
+    tag: "atlas-proizvodstvenny-korpus-r1-2", archiveName: "3D_ATLAS_FACTORY_R1_2_FULL.zip",
+    bytes: 398480611, files: 36874, utf8Zip: true,
+    sha256: "6793a4089acbd29cc9c1094ed65a02a50c13a75ea16e85ae95c4d13744753a04",
+    manifestSha256: "f5328fe0855442b1abde7815a95557e111f4ac7c4e0b27e909126fa26f9e4d76"
+  },
   "proizvodstvenny-korpus-r1-1": {
     release: "R1.1", directory: "3D_\u0410\u0442\u043b\u0430\u0441", assetDirectory: "proizvodstvenny-korpus-r1-1",
     tag: "atlas-proizvodstvenny-korpus-r1-1", archiveName: "3D_ATLAS_FACTORY_R1_1_FULL.zip",
