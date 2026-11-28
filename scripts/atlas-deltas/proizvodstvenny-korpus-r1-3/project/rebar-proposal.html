@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Предложенные раскладки · Производственный корпус · 3D Атлас</title>
+  <link rel="icon" href="../assets/atlas-mark-v3-84.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/atlas-shell.css">
+<link rel="stylesheet" href="../assets/atlas-workspace.css">
+<script src="config.js"></script>
+<script src="texts.js"></script>
+<script src="../data/release-info.js"></script>
+<script src="../assets/atlas-shell.js" data-root="../"></script>
+<script defer src="../assets/atlas-workspace.js"></script>
+<link rel="stylesheet" href="sheets.css">
+  <link rel="stylesheet" href="rebar.css">
+  <link rel="stylesheet" href="rebar-proposal.css">
+  <script defer src="rebar-proposal-index.js"></script>
+  <script defer src="rebar-proposal.js"></script>
+</head>
+<body class="factory-report-page" data-atlas-report-section="registry">
+<header>
+  <a class="brand" href="../index.html"><img src="../assets/atlas-mark-v3-84.png" alt="">3D Атлас</a>
+  <a href="rebar.html">Основной реестр армирования</a>
+</header>
+<main class="factory-report">
+  <div class="intro proposal-intro">
+    <p class="project">Производственный корпус · КР</p>
+    <h1>Предложенные раскладки</h1>
+    <nav class="report-actions" aria-label="Армирование"><a class="rebar-open" href="rebar.html">Библиотека армирования</a></nav>
+    <p>Предложенные варианты для сверки с КР и ВОР. Шаг, раскладка и монтажные решения требуют подтверждения проектировщика.</p>
+  </div>
+  <section class="pane rebar-pane" id="proposalMassPane" aria-labelledby="proposalMassTitle" hidden>
+    <h2 id="proposalMassTitle">Сводка по 839 исходным группам</h2>
+    <dl class="proposal-mass" id="proposalMass"></dl>
+    <p class="caption">Показатели относятся ко всей исходной выборке r2.</p>
+  </section>
+  <section class="pane rebar-pane">
+    <form class="proposal-filters" id="proposedFilters" role="search">
+      <label for="proposalSearch">Узел, носитель или лист
+        <input id="proposalSearch" type="search" placeholder="Например, Фм5.1 или КР1 45" autocomplete="off">
+      </label>
+      <label for="proposalGroup">Конструкции
+        <select id="proposalGroup"><option value="">Все группы</option></select>
+      </label>
+      <label for="proposalDiameter">Диаметр
+        <select id="proposalDiameter"><option value="">Все диаметры</option></select>
+      </label>
+    </form>
+    <p class="caption proposal-availability" id="proposalAvailability"></p>
+    <p class="caption proposal-count" id="proposalCount" role="status" aria-live="polite"></p>
+    <ul class="rebar-rows" id="proposalRows" aria-label="Предложенные узлы армирования"></ul>
+    <nav class="proposal-pages" aria-label="Страницы списка">
+      <button type="button" id="proposalBack">Назад</button>
+      <span id="proposalCurrent" aria-live="polite"></span>
+      <button type="button" id="proposalNext">Дальше</button>
+    </nav>
+    <noscript><p>Для поиска и просмотра предложенных раскладок нужно включить JavaScript.</p></noscript>
+  </section>
+</main>
+</body>
+</html>

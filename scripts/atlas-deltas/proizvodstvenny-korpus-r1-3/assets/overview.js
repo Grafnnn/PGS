@@ -43,7 +43,7 @@
     ['elements', n => plural(n, 'элемент', 'элемента', 'элементов') + ' в модели', 'index.html'],
     ['coordination_clashes', n => plural(n, 'коллизия для проверки', 'коллизии для проверки', 'коллизий для проверки'), 'RD_REMARKS.html?mode=clashes'],
     ['sources', n => R.counts_definitions ? plural(n, 'источник', 'источника', 'источников') : plural(n, 'лист и источник', 'листа и источника', 'листов и источников'), 'library.html'], /* 1.0.5 С1 */
-    ['pd_remarks', n => plural(n, 'коллизия', 'коллизии', 'коллизий') + ' к ПД', 'RD_REMARKS.html?mode=remarks'],
+    ['pd_remarks', n => plural(n, 'замечание', 'замечания', 'замечаний') + ' к ПД', 'RD_REMARKS.html?mode=remarks'],
     ['catalogue_types', n => plural(n, 'карточка каталога', 'карточки каталога', 'карточек каталога'), 'catalogue.html'],
     ['placed_rd', n => plural(n, 'тип', 'типа', 'типов') + ' по РД', 'index.html'],
     ['unplaced', () => 'требует решения', 'UNPLACED.html', 'warn']
@@ -98,23 +98,27 @@
 
   /* ---------- значимость замечаний ---------- */
   const SIG = [['Высокая', 'high'], ['Средняя', 'mid'], ['Низкая', 'low']];
-  const bySig = R.clashes_by_significance || {};
-  const sigRows = SIG.filter(([k]) => num(bySig[k]) && bySig[k] > 0);
-  if (sigRows.length) {
-    $('ovSig').hidden = false;
-    const total = sigRows.reduce((a, [k]) => a + bySig[k], 0);
-    for (const [k, c] of sigRows) {
-      const i = add($('ovSigBar'), 'i', { class: 'ov-sigbar--' + c });
-      i.style.flexGrow = bySig[k];
-      const a = add($('ovLegend'), 'span', { class: 'ov-pill ov-pill--' + c, title: k + ' значимость: ' + fmt(bySig[k]) + ' из ' + fmt(total) });
-      a.innerHTML = icon('sig-' + c);
-      a.append(k + ' · ' + fmt(bySig[k]));
+  function significance(data, sectionId, barId, legendId, mode) {
+    const rows = SIG.filter(([name]) => num(data?.[name]) && data[name] > 0);
+    if (!rows.length) return;
+    $(sectionId).hidden = false;
+    for (const [name, tone] of rows) {
+      const mark = add($(barId), 'i', { class: 'ov-sigbar--' + tone });
+      mark.style.flexGrow = data[name];
+      const link = add($(legendId), 'a', {
+        class: 'ov-pill ov-pill--' + tone,
+        href: 'RD_REMARKS.html?mode=' + mode + '#pri=' + encodeURIComponent(name)
+      });
+      link.innerHTML = icon('sig-' + tone);
+      link.append(name + ' · ' + fmt(data[name]));
     }
-    if (num(R.clashes_on_model) && num(R.coordination_clashes)) {
-      const p = $('ovLinked');
-      p.hidden = false;
-      p.textContent = fmt(R.clashes_on_model) + ' из ' + fmt(R.coordination_clashes) + ' связаны с элементами модели';
-    }
+  }
+  significance(R.clashes_by_significance, 'ovSig', 'ovSigBar', 'ovLegend', 'clashes');
+  significance(R.pd_remarks_by_significance, 'ovPdSig', 'ovPdSigBar', 'ovPdLegend', 'remarks');
+  if (num(R.clashes_on_model) && num(R.coordination_clashes)) {
+    const linked = $('ovLinked');
+    linked.hidden = false;
+    linked.textContent = fmt(R.clashes_on_model) + ' из ' + fmt(R.coordination_clashes) + ' связаны с элементами модели';
   }
 
   /* ---------- полосовые диаграммы: один ряд, один цвет, значение в конце строки, подсказка при наведении ---------- */
@@ -124,7 +128,11 @@
       const tip = name + ': ' + fmt(v) + ' ' + unit(v);
       const li = add(list, 'li', { class: 'ov-bar', title: tip });
       const row = hrefOf ? add(li, 'a', { href: hrefOf(name), 'aria-label': tip }) : add(li, 'div', { role: 'text', 'aria-label': tip });
-      add(row, 'span', { class: 'ov-bar-l', 'aria-hidden': 'true' }, SEC_LABEL[name] || name);
+      const label = SEC_LABEL[name] || name;
+      const prefix = 'Допроектировано · ';
+      const proposed = label.startsWith(prefix);
+      if (proposed) li.classList.add('ov-bar--proposed');
+      add(row, 'span', { class: 'ov-bar-l', 'aria-hidden': 'true' }, proposed ? label.slice(prefix.length) : label);
       const track = add(row, 'span', { class: 'ov-bar-t', 'aria-hidden': 'true' });
       add(track, 'i').style.width = Math.max(1.5, v / mx * 100).toFixed(1) + '%';
       add(row, 'span', { class: 'ov-bar-v', 'aria-hidden': 'true' }, fmt(v));
@@ -132,6 +140,10 @@
   }
   if (sectionsOk) {
     $('ovSections').hidden = false;
+    if (sections.some(([name]) => name.startsWith('Допроектировано · '))) {
+      const key = make('p', { class: 'ov-proposed-key' }, 'Оранжевые отметки — допроектированные разделы');
+      $('ovSectionsH').after(key);
+    }
     bars($('ovSectionsBars'), sections.slice().sort((a, b) => b[1] - a[1]), n => plural(n, 'элемент', 'элемента', 'элементов'));
   }
   const bySec = R.clashes_by_section && typeof R.clashes_by_section === 'object' ? Object.entries(R.clashes_by_section).filter(([, v]) => num(v) && v > 0) : [];
@@ -164,7 +176,7 @@
   const PRJ = window.ATLAS_PROJECT || {};
   const muN = (() => { const m = /(\d[\d\s  ]*)\s*$/.exec(R.mu_rebar_section || ''); return m ? Number(m[1].replace(/\D/g, '')) : null; })();
   const QUICK = [
-    ...(((bySig['Высокая'] ?? R.remarks_high) > 0) ? [['sig-high', 'Замечания высокой значимости', 'RD_REMARKS.html?mode=clashes#pri=' + encodeURIComponent('Высокая'), bySig['Высокая'] ?? R.remarks_high]] : []),   // К1: нет замечаний высокой значимости — пункта нет
+    ...(((R.pd_remarks_high ?? 0) > 0) ? [['sig-high', 'Замечания высокой значимости', 'RD_REMARKS.html?mode=remarks#pri=' + encodeURIComponent('Высокая'), R.pd_remarks_high]] : []),   // К1: нет замечаний высокой значимости — пункта нет
     // К1: подпись и раздел армирования — из выпуска (mu_rebar_section «<подпись> · N») и конфига (rebar.scope); нет — пункта нет
     ...((PRJ.rebar && PRJ.rebar.scope && R.mu_rebar_section) ? [['rebar', String(R.mu_rebar_section).replace(/\s*·\s*[\d\s  ]*$/, ''), 'index.html#scope=' + encodeURIComponent(PRJ.rebar.scope), muN]] : []),
     ...(num(R.placed_rd) ? [['layers', 'По РД', (((window.ATLAS_REVISIONS_META || {}).layers || [])[0] || {}).href || 'index.html', R.placed_rd]] : [])   // К1: слой — только при числе placed_rd

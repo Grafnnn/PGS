@@ -18,15 +18,21 @@
 
 <div class="ov-top">
   <a class="ov-scene" href="index.html" id="ovScene" aria-label="Открыть 3D-модель">
-    <img alt="3D-модель, вид «Всё здание»" width="1152" height="836" decoding="async">
+    <img src="project/overview-model.jpg" alt="3D-модель, вид «Всё здание»" width="1280" height="820" decoding="async">
     <span class="ov-scene-cap" id="ovSceneCap"></span>
   </a>
   <div class="ov-summary">
     <div class="ov-tiles" id="ovTiles"></div>
-    <div class="ov-sig" id="ovSig" hidden>
+    <div class="ov-sig" id="ovSig" aria-labelledby="ovClashSigTitle" hidden>
+      <h2 id="ovClashSigTitle">Значимость коллизий</h2>
       <div class="ov-sigbar" id="ovSigBar" aria-hidden="true"></div>
       <div class="ov-legend" id="ovLegend"></div>
       <p class="ov-linked" id="ovLinked" hidden></p>
+    </div>
+    <div class="ov-sig" id="ovPdSig" aria-labelledby="ovPdSigTitle" hidden>
+      <h2 id="ovPdSigTitle">Значимость замечаний к ПД</h2>
+      <div class="ov-sigbar" id="ovPdSigBar" aria-hidden="true"></div>
+      <div class="ov-legend" id="ovPdLegend"></div>
     </div>
   </div>
 </div>
@@ -40,8 +46,8 @@
   <section class="card ov-card" id="ovNews" hidden aria-labelledby="ovNewsH"><h2 id="ovNewsH">Что нового</h2><div id="ovNewsRows"></div></section>
   <section class="card ov-card" aria-labelledby="ovLimitsH"><h2 id="ovLimitsH">Границы применения</h2>
     <ul class="ov-limits">
-      <li>Атлас — координационная модель по рабочей документации. Он <b>не заменяет</b> чертежи и не является инженерной приёмкой; для изготовления и монтажа модель не используется.</li>
-      <li>Размеры и привязки взяты из РД. Где РД противоречива или неполна, привязка условная — это указано в карточке элемента меткой «привязка условная».</li>
+      <li>Атлас — координационная модель по проектной документации. Он <b>не заменяет</b> чертежи и не является инженерной приёмкой; для изготовления и монтажа модель не используется.</li>
+      <li>Размеры и привязки взяты из ПД. Где ПД противоречива или неполна, привязка условная — это указано в карточке элемента меткой «привязка условная».</li>
       <li id="ovLimitUnplaced" hidden></li>
     </ul>
     <p class="ov-note"><a href="ABOUT.html#limits">Все границы применения — «О выпуске»</a></p>

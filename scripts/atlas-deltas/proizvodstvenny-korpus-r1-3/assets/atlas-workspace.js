@@ -15,9 +15,10 @@
     node.addEventListener('click', fn);
     return node;
   };
+  const rootPath = path => window.AtlasShell?.rootPath?.(path) || path;
   const link = (text, href, cls = 'aws-text-link') => {
     const node = el('a', cls, text);
-    node.href = href;
+    node.href = rootPath(href);
     return node;
   };
   const P = () => window.ATLAS_PROJECT || {};
@@ -58,7 +59,7 @@
   function ownURL(raw, base = './') {
     if (typeof raw !== 'string' || !raw) return null;
     try {
-      const root = new URL('./', document.baseURI);
+      const root = new URL(rootPath('./'), document.baseURI);
       const url = new URL(raw, new URL(base, root));
       if (url.protocol !== root.protocol || url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return null;
       return url;
@@ -209,9 +210,10 @@
 
   function updateNav() {
     const native = document.body.dataset.nav;
-    const key = native === 'overview' ? 'overview'
+    const reportSection = document.body.dataset.atlasReportSection;
+    const key = reportSection || (native === 'overview' ? 'overview'
       : native === 'docs' ? 'drawings'
-      : native === 'remarks' || native === 'catalogue' ? 'registry' : modelPage() ? active : native;
+      : native === 'remarks' || native === 'catalogue' ? 'registry' : modelPage() ? active : native);
     document.querySelectorAll('[data-aws-page]').forEach(node => {
       if (node.dataset.awsPage === key) node.setAttribute('aria-current', 'page');
       else node.removeAttribute('aria-current');
@@ -300,7 +302,7 @@
       if (more) {
         for (const tab of [tabs.at(-1), tabs[0]]) {
           const existing = Array.from(more.querySelectorAll('a[data-phone-only]'))
-            .find(node => node.getAttribute('href') === tab.href);
+            .find(node => node.getAttribute('href') === rootPath(tab.href));
           if (existing) {
             existing.dataset.awsPage = tab.key;
             continue;

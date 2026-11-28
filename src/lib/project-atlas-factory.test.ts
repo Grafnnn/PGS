@@ -136,8 +136,8 @@ describe("Factory atlas R1.0", () => {
     const next = (name: string, method = "GET") =>
       getInterfaceAsset(new Request(origin + interfacePrefix + name, { method }), { params: { asset: name.split("/") } });
     const manifest = await next("MANIFEST.json");
-    expect(manifest.headers.get("etag")).toBe('"d0f930f50607bf1d227f71080bd2d56f421a88cfb6f9589658e9dcd994b6aab7"');
-    expect((await manifest.json()).files).toHaveLength(36877);
+    expect(manifest.headers.get("etag")).toBe('"c96704a5eb6c857e415ddab4a0ef047fa00e15a992a3b09f901021cb9facf088"');
+    expect((await manifest.json()).files).toHaveLength(36878);
     const html = await next("index.html");
     expect(html.headers.get("content-security-policy")).toContain("font-src " + origin + interfacePrefix);
     const body = await html.text();

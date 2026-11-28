@@ -210,8 +210,12 @@ body.ui-dark .did { color: var(--brand-text); }
   .remarks .frow--sec .chips { display: none; }
   .remarks .section-select { width: 100%; min-width: 0; box-sizing: border-box; }
   .remarks .section-select select { flex: 1 1 auto; min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; }
-  .clash-register .remarks .seg { grid-template-columns: repeat(4, minmax(0, 1fr)); box-sizing: border-box; }
-  .clash-register .remarks .seg-b { min-width: 0; padding: 0 2px; gap: 3px; flex-direction: column; font-size: var(--fs-12); }
+  .remarks .seg { display: flex; flex-wrap: nowrap; overflow-x: auto; box-sizing: border-box; scrollbar-width: thin; }
+  .remarks .seg-b { flex: 1 0 auto; padding: 0 9px; gap: 4px; font-size: var(--fs-12); }
+  .pd-register .remarks .page-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .pd-register .remarks .registry-heading { min-width: 0; }
+  .pd-register .remarks .page-actions { width: auto; justify-content: flex-end; }
+  .pd-register.has-shell .remarks .page-actions .dl-btn { padding-inline: 10px; }
   .remarks .frow--sec .shown { display: block; align-self: flex-end; margin: 2px 0; }
   .remarks .rrow {
     grid-template-areas: "id sig" "text text" "sheet sheet";

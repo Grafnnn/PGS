@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сверка ВОР · Производственный корпус</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/atlas-shell.css">
+<link rel="stylesheet" href="../assets/atlas-workspace.css">
+<script src="config.js"></script>
+<script src="texts.js"></script>
+<script src="../data/release-info.js"></script>
+<script src="../assets/atlas-shell.js" data-root="../"></script>
+<script defer src="../assets/atlas-workspace.js"></script>
+<link rel="stylesheet" href="sheets.css">
+<script src="vor-audit-data.js" defer></script>
+<script src="vor-audit.js" defer></script>
+</head>
+<body class="factory-report-page" data-atlas-report-section="registry">
+<header>
+  <a class="brand" href="../index.html"><img src="../assets/atlas-mark-v3.png" alt="">3D Атлас</a>
+  <a href="sheets.html">Сверка по листам</a>
+</header>
+<main class="factory-report">
+  <div class="intro">
+    <p class="project">Производственный корпус · АФП-2026-05-19</p>
+    <h1>Сверка ведомостей объёмов работ</h1>
+    <nav class="tabs" aria-label="Связанный раздел"><a href="sheets.html">Сверка по листам</a></nav>
+    <p id="summary"></p>
+  </div>
+  <section class="pane">
+    <form id="filters" role="search">
+      <label>Поиск<input id="query" type="search" placeholder="Наименование, позиция, марка…"></label>
+      <label>Ведомость<select id="book"><option value="">Все ведомости</option></select></label>
+      <label>Статус<select id="status"><option value="">Все статусы</option></select></label>
+    </form>
+    <p class="caption">Количество в каждой строке взято из ведомости. Связь с карточкой помогает найти объект или узел. Объём по модели и разница требуют отдельной адресной сверки сопоставимых позиций.</p>
+    <p id="coverage" class="caption"></p>
+    <p><a href="Сверка_ВОР_R1.0.csv" download>Скачать ВОР со связями · CSV</a></p>
+    <p id="count" role="status" aria-live="polite"></p>
+    <div id="rows"></div>
+    <div class="pager"><button id="back" type="button">Назад</button><span id="page"></span><button id="next" type="button">Далее</button></div>
+  </section>
+</main>
+</body>
+</html>

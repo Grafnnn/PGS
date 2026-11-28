@@ -10,7 +10,7 @@ window.AtlasSearch = (() => {
   const loaded = new Map();
   function script(src) {
     if (loaded.has(src)) return loaded.get(src);
-    const pr = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = () => { loaded.delete(src); s.remove(); rej(new Error('Не загружено: ' + src)); }; document.head.append(s); });   // 1.1.1 B3: сбой — запись кэша и тег снимаются, «Повторить» грузит заново
+    const pr = new Promise((res, rej) => { const s = document.createElement('script'); s.src = S.rootPath?.(src) || src; s.async = true; s.onload = res; s.onerror = () => { loaded.delete(src); s.remove(); rej(new Error('Не загружено: ' + src)); }; document.head.append(s); });   // 1.1.1 B3: сбой — запись кэша и тег снимаются, «Повторить» грузит заново
     loaded.set(src, pr);
     return pr;
   }
@@ -296,7 +296,7 @@ window.AtlasSearch = (() => {
     try {
       if (window.AtlasAbbr) { window.AtlasAbbr.apply(host); return; }
       let s = document.querySelector('script[src$="assets/atlas-abbr.js"]');
-      if (!s) { s = document.createElement('script'); s.src = 'assets/atlas-abbr.js'; document.head.append(s); }
+      if (!s) { s = document.createElement('script'); s.src = S.rootPath?.('assets/atlas-abbr.js') || 'assets/atlas-abbr.js'; document.head.append(s); }
       s.addEventListener('load', () => { try { if (window.AtlasAbbr && host.isConnected) window.AtlasAbbr.apply(host); } catch (e) { /* без подсказок */ } }, { once: true });
     } catch (e) { /* без подсказок */ }
   }

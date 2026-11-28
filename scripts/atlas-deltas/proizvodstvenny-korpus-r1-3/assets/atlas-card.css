@@ -474,3 +474,6 @@ body #right.card-v12 .factory-rebar-aux a {
 
 body #right.card-v12 .factory-rebar-actions [hidden] { display: none; }
 body #right.card-v12 .factory-rebar-source-only .card-btn { grid-column: 1 / -1; }
+
+body #right.card-v12 .card-sum-severity { display: grid; gap: 3px; margin-top: 12px; }
+body #right.card-v12 .card-sum-severity-title { margin: 0; font: 600 var(--fs-12)/1.2 var(--font); }

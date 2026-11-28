@@ -1,26 +1,39 @@
-:root { color-scheme: light; --text:#162631; --muted:#4e6474; --line:#d6e0e5; --paper:#fff; --field:#f1f5f7; --tone:#14536e; --tag:#e5f1f7 }
+.factory-report-page {
+  color-scheme: light;
+  --text: var(--c-text, #162631);
+  --muted: var(--c-text-2, #4e6474);
+  --line: var(--c-line, #d6e0e5);
+  --paper: var(--c-surface, #fff);
+  --field: var(--c-bg, #f1f5f7);
+  --tone: var(--c-link, #14536e);
+  --tag: var(--c-surface-2, #e5f1f7);
+  margin: 0;
+  color: var(--text);
+  background: var(--field);
+  font-family: var(--font, system-ui, sans-serif);
+  line-height: 1.5;
+}
 * { box-sizing:border-box }
 [hidden] { display:none!important }
-body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:var(--field); line-height:1.5 }
-a { color:var(--tone); text-underline-offset:3px }
+main.factory-report a { color:var(--tone); text-underline-offset:3px }
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #176488; outline-offset:2px }
-header { display:flex; align-items:center; justify-content:space-between; min-height:62px; background:var(--paper); border-bottom:1px solid var(--line); padding:12px max(18px, calc((100% - 1120px)/2)) }
+header:not(.atlas-shell) { display:flex; align-items:center; justify-content:space-between; min-height:62px; background:var(--paper); border-bottom:1px solid var(--line); padding:12px max(18px, calc((100% - 1120px)/2)) }
 .brand { display:flex; align-items:center; gap:10px; color:var(--text); font-size:18px; font-weight:750; text-decoration:none }
 .brand img { width:27px; height:27px; object-fit:contain }
-main { width:min(1120px,calc(100% - 40px)); margin:30px auto 46px }
+main.factory-report { width:min(1120px,calc(100% - 40px)); margin:30px auto 46px }
 .project { color:var(--tone); font-weight:650; margin:0 0 3px }
 h1 { font-size:clamp(28px,4vw,44px); line-height:1.08; letter-spacing:-.035em; margin:0 0 10px }
 .intro > :last-child { color:var(--muted); margin:0 0 22px }
 .tabs { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-bottom:10px }
 .tabs > a { margin-left:auto }
-button, input, select { font:inherit; border:1px solid var(--line); border-radius:8px; color:var(--text); background:#fff; padding:7px 11px; min-height:41px; min-width:0; max-width:100% }
-button { cursor:pointer; font-weight:650 }
-button[aria-pressed="true"] { background:var(--tone); border-color:var(--tone); color:#fff }
-button:disabled { opacity:.5; cursor:default }
+main.factory-report :is(button, input, select) { font:inherit; border:1px solid var(--c-line-mid, var(--line)); border-radius:8px; color:var(--text); background:var(--paper); padding:7px 11px; min-height:41px; min-width:0; max-width:100% }
+main.factory-report button { cursor:pointer; font-weight:650 }
+main.factory-report button[aria-pressed="true"] { background:var(--tone); border-color:var(--tone); color:#fff }
+main.factory-report button:disabled { opacity:.5; cursor:default }
 .pane { padding:17px 20px; border:1px solid var(--line); border-radius:12px; background:var(--paper) }
-form { display:grid; grid-template-columns:minmax(160px,1.2fr) minmax(160px,1fr) minmax(160px,.7fr); gap:12px }
-label { display:flex; gap:4px; min-width:0; flex-direction:column; font-size:14px; font-weight:650 }
-label > * { width:100%; font-weight:450 }
+main.factory-report form { display:grid; grid-template-columns:minmax(160px,1.2fr) minmax(160px,1fr) minmax(160px,.7fr); gap:12px }
+main.factory-report label { display:flex; gap:4px; min-width:0; flex-direction:column; font-size:14px; font-weight:650 }
+main.factory-report label > * { width:100%; font-weight:450 }
 #count, .caption { color:var(--muted); font-size:14px }
 details { border-top:1px solid var(--line); padding:11px 1px; overflow-wrap:anywhere }
 details:last-child { border-bottom:1px solid var(--line) }
@@ -34,7 +47,7 @@ details .detail { padding:7px 0 1px 20px }
 .pager { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:15px }
 #gap-list { margin:14px 0; padding-left:18px }
 #gap-list li { margin-bottom:12px }
-@media (max-width:650px) { main { width:calc(100% - 24px); margin-top:22px } form { grid-template-columns:1fr } .pane { padding:12px } .tabs > a { margin-left:3px } }
+@media (max-width:650px) { main.factory-report { width:calc(100% - 24px); margin-top:22px } main.factory-report form { grid-template-columns:1fr } .pane { padding:12px } .tabs > a { margin-left:3px } }
 
 .tabs { gap: 6px; }
 .tabs > a {
@@ -50,9 +63,30 @@ details .detail { padding:7px 0 1px 20px }
 }
 .tabs > a:hover { background: var(--tag); }
 @media (min-width: 851px) and (pointer: fine) {
-  :is(button, input, select, .tabs > a) { min-height: 34px; }
-  :is(button, input, select) { padding-block: 4px; }
+  main.factory-report :is(button, input, select, .tabs > a) { min-height: 34px; }
+  main.factory-report :is(button, input, select) { padding-block: 4px; }
 }
 @media (max-width: 850px), (pointer: coarse) {
-  :is(button, input, select, .tabs > a) { min-height: 44px; }
+  main.factory-report :is(button, input, select, .tabs > a) { min-height: 44px; }
+}
+
+.report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.retired-report section {
+  padding: 14px 18px;
+  margin-block: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.retired-report section:target {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 2px var(--tag);
+  scroll-margin-top: 12px;
+}
+.retired-report section h2 { font-size: 18px; margin: 0 0 4px; }
+.retired-report section p { margin: 0 0 8px; }
+.retired-report section a { display: inline-flex; align-items: center; min-height: 34px; }
+@media (max-width: 850px), (pointer: coarse) {
+  main.factory-report { margin-bottom: 96px; }
+  .retired-report section a { min-height: 44px; }
 }

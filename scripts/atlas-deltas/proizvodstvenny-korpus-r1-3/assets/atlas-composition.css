@@ -268,3 +268,50 @@
   .ac-mounted .ac-row :is(.ac-section, .ac-eye) { min-height: 32px; }
   .ac-mounted .ac-row .ac-eye { width: 32px; }
 }
+
+/* «Производственный корпус» · короткие названия и быстрые входы в материалы проекта. */
+.ac-mounted.ac-factory-model #left .ac-factory-shortcuts.nav-views:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(44px,1fr)) minmax(0,1.55fr);
+  gap: 4px;
+  margin: 0;
+}
+.ac-mounted.ac-factory-model #left .ac-factory-shortcuts.nav-views .nav-view {
+  min-width: 0;
+  min-height: 34px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ac-factory-model #left .ac-factory-shortcuts :is(button,a):hover {
+  border-color: var(--c-line-strong);
+  color: var(--c-link);
+}
+.ac-factory-model #left .ac-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-factory-model #left .ac-count { flex: 0 0 auto; }
+.ac-factory-model #left .ac-proposed-tag {
+  flex: 0 0 auto;
+  color: var(--c-text-2);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+.ac-factory-model #left .ac-section:has(.ac-proposed-tag) { gap: 4px; }
+.ac-factory-model #left .ac-color--proposed {
+  background: var(--c-atlas-proposed, #c86718);
+  border-radius: 50%;
+}
+@media (max-width:850px) {
+  .ac-mounted.ac-factory-model #left .ac-factory-shortcuts.nav-views .nav-view { min-height: 44px; }
+  .ac-factory-model #left .ac-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+}

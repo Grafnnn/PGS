@@ -281,3 +281,7 @@ body.ui-dark .atlas-shell kbd { background: var(--c-surface); }
 
 /* Keep the overflow menu above the workspace drawers while it is open. */
 body.aws-ready > .atlas-shell:has(#asMoreMenu:not([hidden])) { z-index: 69; }
+
+@media (min-width: 1250px) and (pointer: fine) {
+  .atlas-shell .as-search { width: 204px; }
+}

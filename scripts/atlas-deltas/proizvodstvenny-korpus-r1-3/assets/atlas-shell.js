@@ -54,12 +54,16 @@ window.ATLAS_CORE_VERSION = '1.4.4';
     mo.observe(root, { childList: true, subtree: true });
     document.addEventListener('DOMContentLoaded', () => mo.disconnect());
   }
+  // Страницы внутри project/ могут указать путь от документа до корня выпуска.
+  const rootPrefix = document.currentScript?.dataset.root || '';
+  const rootPath = path => rootPrefix && typeof path === 'string' && path &&
+    !/^(?:[?#/]|\.\.\/|[a-z][a-z0-9+.-]*:)/i.test(path) ? rootPrefix + path : path;
   const SIG = { 'Высокая': 'high', 'Средняя': 'mid', 'Низкая': 'low' };
   const make = (tag, attrs, text) => {
     const e = document.createElement(tag);
     if (attrs) for (const [k, v] of Object.entries(attrs)) {
       if (v === null || v === undefined || v === false) continue;
-      if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : v);
+      if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : k === 'href' || k === 'src' ? rootPath(v) : v);
     }
     if (text !== undefined && text !== null) e.textContent = text;
     return e;
@@ -187,7 +191,7 @@ window.ATLAS_CORE_VERSION = '1.4.4';
   const winChecks = [];
   const windowOpen = () => { if (document.querySelector('dialog[open]')) return true; for (const f of winChecks) { try { if (f()) return true; } catch (e) { /* модуль окна снят */ } } return false; };
   const api = {
-    fmt, plural, SIG, make, icons: ICONS, icon,
+    fmt, plural, SIG, make, rootPath, icons: ICONS, icon,
     addMenuItem(it) { if (!it || !it.title) return null; extraMenu.push(it); if (mounted && menu) return addToMenu(it); return null; },   // 1.0.20: пункт помнится и после сборки — remount() вставит его снова
     sigClass: s => 'sig sig--' + (SIG[s] || 'low'),
     release: R, siteText, siteFeature,
@@ -196,7 +200,7 @@ window.ATLAS_CORE_VERSION = '1.4.4';
     setReview,
     modesOn, demoOn,
     onHelp: null,
-    help() { if (typeof api.onHelp === 'function') api.onHelp(); else location.href = 'index.html#help'; },
+    help() { if (typeof api.onHelp === 'function') api.onHelp(); else location.href = rootPath('index.html#help'); },
     mount,
     remount,
     closeMenu,
@@ -574,7 +578,7 @@ window.ATLAS_CORE_VERSION = '1.4.4';
     if (menu) cur(menu.querySelector('[data-progress="page"]'), nav === 'progress');
     if (moreButton) cur(moreButton, nav === 'unplaced');   // 1.0.19a A-01: пункта «Требует решения» в шапке нет — текущая страница в «Ещё»
     const bar = document.querySelector('.as-tabbar');
-    if (bar) { cur(bar.querySelector('a.as-tab[href="index.html"]'), nav === 'model' && !on); cur(bar.querySelector('a.as-tab[data-key="progress"]'), on); if (tabMore) cur(tabMore, nav === 'unplaced' || nav === 'catalogue'); }
+    if (bar) { cur(bar.querySelector('a.as-tab[href="' + rootPath('index.html') + '"]'), nav === 'model' && !on); cur(bar.querySelector('a.as-tab[data-key="progress"]'), on); if (tabMore) cur(tabMore, nav === 'unplaced' || nav === 'catalogue'); }
   }
 
   // 1.0.19a A-01: при ключе progress на 1001–1279 поле поиска узкое — плейсхолдер «Найти» (полный — в aria-label и на других ширинах)
@@ -614,7 +618,7 @@ window.ATLAS_CORE_VERSION = '1.4.4';
     // Нет копии на сайте — берём оригинал.
     const brand = make('a', { class: 'as-brand', href: 'index.html', 'aria-label': '3D Атлас — ' + siteText('model', 'Модель здания').toLocaleLowerCase('ru') });
     const mark = make('img', { src: 'assets/atlas-mark-v3-84.png', alt: '', width: 28, height: 28 });
-    mark.addEventListener('error', () => { if (!/atlas-mark-v3\.png$/.test(mark.src)) mark.src = 'assets/atlas-mark-v3.png'; }, { once: true });
+    mark.addEventListener('error', () => { if (!/atlas-mark-v3\.png$/.test(mark.src)) mark.src = rootPath('assets/atlas-mark-v3.png'); }, { once: true });
     brand.append(mark, make('span', { class: 'as-word' }, '3D Атлас'), make('span', { class: 'as-sep', 'aria-hidden': 'true' }));
     const ed = make('span', { class: 'as-edition' });
     const rel = R().release_label || '', dl = R().date_label ? 'ред. ' + R().date_label : '';
@@ -687,7 +691,7 @@ window.ATLAS_CORE_VERSION = '1.4.4';
     // Общий поиск: «Элементы / Замечания / Типы / Листы» (assets/atlas-search.js подключается при первом вводе).
     const results = make('div', { class: 'as-results', id: 'asResults', hidden: true, role: 'region', 'aria-label': 'Результаты поиска' });
     let loadSearch = null, sTimer = 0, sGen = 0;
-    const needSearch = () => loadSearch || (loadSearch = window.AtlasSearch ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'assets/atlas-search.js'; sc.onload = res; sc.onerror = rej; document.head.append(sc); }));
+    const needSearch = () => loadSearch || (loadSearch = window.AtlasSearch ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = rootPath('assets/atlas-search.js'); sc.onload = res; sc.onerror = rej; document.head.append(sc); }));
     const closeResults = () => { results.hidden = true; };
     input.setAttribute('aria-controls', 'asResults');   // 1.0.19a A-07: поле не combobox — без aria-expanded
     input.addEventListener('input', () => {
@@ -716,7 +720,7 @@ window.ATLAS_CORE_VERSION = '1.4.4';
         e.preventDefault();
         await needSearch();
         const d = window.AtlasSearch.direct(input.value);
-        location.href = d ? d.href : 'index.html#q=' + encodeURIComponent(input.value.trim());
+        location.href = rootPath(d ? d.href : 'index.html#q=' + encodeURIComponent(input.value.trim()));
       }
       if (e.key === 'ArrowDown' && !results.hidden) { e.preventDefault(); results.querySelector('a')?.focus(); }
       if (e.key === 'Escape') { closeResults(); input.blur(); header.classList.remove('as-search-open'); }

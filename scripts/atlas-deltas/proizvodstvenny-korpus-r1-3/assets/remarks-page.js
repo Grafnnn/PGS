@@ -30,6 +30,8 @@
   const kindsById = new Map(records.map(row => [row.id, collisions ? (row.what || '').split('. ', 1)[0] : row.category]));
   const kind = row => kindsById.get(row.id);
   const sectionLabels = new Map((window.ATLAS_PROJECT?.search?.rd_sections || []).map(item => [item.code, item.label]));
+  const sectionOrder = Object.entries(edition.section_labels || {});
+  for (const [code, label] of sectionOrder) sectionLabels.set(code, label);
   const sectionLabel = code => sectionLabels.get(code) || code;
   const sources = row => {
     const entries = (row.sheet_links || []).map(({ href, title, sheet }) => ({ href, label: title || (sheet ? 'Лист ' + sheet : 'PDF альбома') }));
@@ -48,7 +50,11 @@
     ...pairs(row).flatMap(pair => [pair?.a, pair?.b]),
   ].filter(Boolean))]));
   const sortedValues = prop => [...new Set(records.map(prop).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
-  const sections = sortedValues(section);
+  const availableSections = sortedValues(section);
+  const sections = [...new Set([
+    ...sectionOrder.map(([code]) => code).filter(code => availableSections.includes(code)),
+    ...availableSections,
+  ])];
   const levels = ['Высокая', 'Средняя', 'Низкая'];
   const kinds = sortedValues(kind);
   const statuses = sortedValues(row => row.status);
@@ -93,8 +99,8 @@
 
   get('registry-title').textContent = heading;
   get(collisions ? 'clashes-view' : 'remarks-view').setAttribute('aria-current', 'page');
+  document.body.classList.add(collisions ? 'clash-register' : 'pd-register');
   if (collisions) {
-    document.body.classList.add('clash-register');
     get('registry-column').textContent = 'Коллизия';
     rows.parentElement.setAttribute('aria-label', 'Список коллизий');
     detail.setAttribute('aria-label', 'Карточка коллизии');
@@ -162,17 +168,17 @@
   }
   function renderFilters(words) {
     const active = document.activeElement?.dataset.filter;
-    function group(element, style, key, values, getter, allLabel) {
+    function group(element, style, key, values, getter, allLabel, labelFor = value => value) {
       const subset = records.filter(row => matches(row, words, key));
       const options = [[allLabel, '', subset.length], ...values.map(value => [
-        key === 'sec' ? sectionLabel(value) : value, value, subset.filter(row => getter(row) === value).length,
+        labelFor(value), value, subset.filter(row => getter(row) === value).length,
       ])];
       element.replaceChildren(...options.map(([label, value, count]) => buttonFor(style, key, value, label, count)));
       return options;
     }
     group(priChips, 'seg-b', 'pri', levels, row => row.significance, 'Все');
-    const options = group(secChips, 'chip', 'sec', sections, section, 'Все разделы');
-    sectionSelect.replaceChildren(...options.map(([label, value, count]) => new Option(label + ' · ' + fmt(count), value)));
+    const options = group(secChips, 'chip', 'sec', sections, section, 'Все разделы', code => collisions ? sectionLabel(code) : code);
+    sectionSelect.replaceChildren(...options.map(([label, value, count]) => new Option((value ? sectionLabel(value) : label) + ' · ' + fmt(count), value)));
     sectionSelect.value = state.sec;
     if (active) document.querySelector('[data-filter="' + CSS.escape(active) + '"]')?.focus({ preventScroll: true });
     function fillSelect(element, key, values, getter) {
