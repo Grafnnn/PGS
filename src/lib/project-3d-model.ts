@@ -110,11 +110,11 @@ const factoryModel: Project3dModel = {
   slug: "proizvodstvenny-korpus",
   title: "3D Атлас «Производственный корпус»",
   subtitle: "Модель, каталог и 69 альбомов чертежей",
-  revision: "R1.2",
-  updatedAt: "28.11.2026",
+  revision: "R1.3",
+  updatedAt: "29.11.2026",
   disclaimer: "Координационный атлас. Не инженерная приёмка и не исполнительная документация.",
-  assetPath: "src/assets/project-models/proizvodstvenny-korpus-r1-2",
-  assetBaseUrl: "/model-assets/proizvodstvenny-korpus-r1-2/",
+  assetPath: "src/assets/project-models/proizvodstvenny-korpus-r1-3",
+  assetBaseUrl: "/model-assets/proizvodstvenny-korpus-r1-3/",
   publicUrl: "/models/proizvodstvenny-korpus"
 };
 

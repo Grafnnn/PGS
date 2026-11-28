@@ -3,6 +3,7 @@ import { GET as getAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-0/
 import { GET as getUpdatedAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-0-1/[...asset]/route";
 import { GET as getCurrentAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-1/[...asset]/route";
 import { GET as getTerrainAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-2/[...asset]/route";
+import { GET as getInterfaceAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-3/[...asset]/route";
 import { GET as getAlias } from "@/app/models/[slug]/route";
 import { getProject3dModel } from "./project-3d-model";
 
@@ -12,6 +13,7 @@ const prefix = "/model-assets/proizvodstvenny-korpus-r1-0/";
 const updatedPrefix = "/model-assets/proizvodstvenny-korpus-r1-0-1/";
 const currentPrefix = "/model-assets/proizvodstvenny-korpus-r1-1/";
 const terrainPrefix = "/model-assets/proizvodstvenny-korpus-r1-2/";
+const interfacePrefix = "/model-assets/proizvodstvenny-korpus-r1-3/";
 const asset = (file: string, headers?: HeadersInit) =>
   getAsset(new Request(origin + prefix + file, { headers }), { params: { asset: file.split("/") } });
 
@@ -19,7 +21,7 @@ describe("Factory atlas R1.0", () => {
   it("publishes only the named atlas alias and preserves private project lookup", async () => {
     const response = await getAlias(new Request(origin + "/models/" + slug + "?next=https://offsite.test"), { params: { slug } });
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(terrainPrefix + "index.html");
+    expect(response.headers.get("location")).toBe(interfacePrefix + "index.html");
     expect(response.headers.get("cache-control")).toBe("no-store");
     const unknown = await getAlias(new Request(origin + "/models/" + slug + "-r0-3"), { params: { slug: slug + "-r0-3" } });
     expect(unknown.status).toBe(404);
@@ -128,5 +130,22 @@ describe("Factory atlas R1.0", () => {
     const pdf = await next("albums/pdf-30.pdf", "GET", { range: "bytes=0-4" });
     expect(pdf.status).toBe(206);
     expect(await pdf.text()).toBe("%PDF-");
+  });
+
+  it("serves the collision registry and the model reinforcement overlay in the R1.3 scope", async () => {
+    const next = (name: string, method = "GET") =>
+      getInterfaceAsset(new Request(origin + interfacePrefix + name, { method }), { params: { asset: name.split("/") } });
+    const manifest = await next("MANIFEST.json");
+    expect(manifest.headers.get("etag")).toBe('"d0f930f50607bf1d227f71080bd2d56f421a88cfb6f9589658e9dcd994b6aab7"');
+    expect((await manifest.json()).files).toHaveLength(36877);
+    const html = await next("index.html");
+    expect(html.headers.get("content-security-policy")).toContain("font-src " + origin + interfacePrefix);
+    const body = await html.text();
+    expect(body).toContain("RD_REMARKS.html?mode=clashes");
+    expect(body).toContain("project/rebar-world.js");
+    expect((await next("project/rebar-world.js", "HEAD")).status).toBe(200);
+    expect((await next("service-worker.js", "HEAD")).headers.get("service-worker-allowed")).toBe(interfacePrefix);
+    const oldHtml = await getTerrainAsset(new Request(origin + terrainPrefix + "index.html"), { params: { asset: ["index.html"] } });
+    expect(await oldHtml.text()).not.toContain("project/rebar-world.js");
   });
 });
