@@ -4,6 +4,7 @@ import { GET as getUpdatedAsset } from "@/app/model-assets/proizvodstvenny-korpu
 import { GET as getCurrentAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-1/[...asset]/route";
 import { GET as getTerrainAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-2/[...asset]/route";
 import { GET as getInterfaceAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-3/[...asset]/route";
+import { GET as getRebarCardAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-3-1/[...asset]/route";
 import { GET as getAlias } from "@/app/models/[slug]/route";
 import { getProject3dModel } from "./project-3d-model";
 
@@ -14,6 +15,7 @@ const updatedPrefix = "/model-assets/proizvodstvenny-korpus-r1-0-1/";
 const currentPrefix = "/model-assets/proizvodstvenny-korpus-r1-1/";
 const terrainPrefix = "/model-assets/proizvodstvenny-korpus-r1-2/";
 const interfacePrefix = "/model-assets/proizvodstvenny-korpus-r1-3/";
+const rebarCardPrefix = "/model-assets/proizvodstvenny-korpus-r1-3-1/";
 const asset = (file: string, headers?: HeadersInit) =>
   getAsset(new Request(origin + prefix + file, { headers }), { params: { asset: file.split("/") } });
 
@@ -21,7 +23,7 @@ describe("Factory atlas R1.0", () => {
   it("publishes only the named atlas alias and preserves private project lookup", async () => {
     const response = await getAlias(new Request(origin + "/models/" + slug + "?next=https://offsite.test"), { params: { slug } });
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(interfacePrefix + "index.html");
+    expect(response.headers.get("location")).toBe(rebarCardPrefix + "index.html");
     expect(response.headers.get("cache-control")).toBe("no-store");
     const unknown = await getAlias(new Request(origin + "/models/" + slug + "-r0-3"), { params: { slug: slug + "-r0-3" } });
     expect(unknown.status).toBe(404);
@@ -147,5 +149,17 @@ describe("Factory atlas R1.0", () => {
     expect((await next("service-worker.js", "HEAD")).headers.get("service-worker-allowed")).toBe(interfacePrefix);
     const oldHtml = await getTerrainAsset(new Request(origin + terrainPrefix + "index.html"), { params: { asset: ["index.html"] } });
     expect(await oldHtml.text()).not.toContain("project/rebar-world.js");
+  });
+
+  it("uses one reinforcement action for the factory card", async () => {
+    const assetFor = (name: string) => getRebarCardAsset(new Request(origin + rebarCardPrefix + name), { params: { asset: name.split("/") } });
+    const manifest = await assetFor("MANIFEST.json");
+    expect(manifest.headers.get("etag")).toBe('"b95b29bf23234db1f66d00b97ee5ebed0b70dc5eee51717bf8655aaea4de4e17"');
+    expect((await manifest.json()).files).toHaveLength(36878);
+    expect(await (await assetFor("project/texts.js")).text()).toContain('"features":{"rebar":false}');
+    expect(await (await assetFor("index.html")).text()).toContain("project/rebar-card-links.js");
+    expect(await (await assetFor("project/rebar.html")).text()).toContain("839");
+    const worker = await assetFor("service-worker.js");
+    expect(worker.headers.get("service-worker-allowed")).toBe(rebarCardPrefix);
   });
 });
