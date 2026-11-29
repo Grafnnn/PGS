@@ -1,0 +1,47 @@
+.about { max-width: 1296px; margin: 0 auto; }
+.about-toc { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; font-size: var(--fs-14); }
+.about-s { padding: 18px 22px; margin: 0 0 16px; font-size: var(--fs-14); line-height: 1.55; scroll-margin-top: 16px; }
+.about-s h2 { margin: 0 0 10px; font-size: var(--fs-20); }
+.about-s ul, .about-s ol { margin: 0; padding-left: 20px; } .about-s li { margin: 6px 0; }
+.about-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.about-table { border-collapse: collapse; width: 100%; }
+.about-table th, .about-table td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+.about-table td { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.about-dl { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 16px; margin: 0; }
+.about-dl dt { color: var(--muted); } .about-dl dd { margin: 0; overflow-wrap: anywhere; }
+.about-dl dd.mono { font-size: var(--fs-13); }
+.muted { color: var(--muted); font-size: var(--fs-13); }
+@media (max-width: 850px) { .about-dl { grid-template-columns: 1fr; } .about-toc a { min-height: 44px; display: inline-flex; align-items: center; } }
+
+/* V12.0 · 1.6 «О выпуске» по макету D: знак и объект, плитки чисел, две колонки */
+.about-brand { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+.about-brand img { width: 44px; height: 44px; border-radius: 4px; flex: none; }
+.about-brand b { display: block; font-size: var(--fs-20); font-weight: 700; color: var(--c-text); }
+.about-brand span { font-size: var(--fs-13); font-weight: 500; color: var(--c-text-2); }
+.about-head { align-items: flex-start; }
+.about-head h1 span:empty { display: none; }
+.about .about-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.about-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 8px 0 20px; }
+.about-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--r-l); background: var(--c-surface-2); color: var(--c-text); text-decoration: none; }
+.about-tile:hover { background: var(--c-brand-tint); }
+.about-tile b { font-size: var(--fs-26); font-weight: 700; line-height: 1.1; }
+.about-tile span { font-size: var(--fs-13); font-weight: 500; color: var(--c-text-2); }
+.about-cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.about-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.about-cols .about-s { margin: 0; }
+@media (max-width: 1100px) { .about-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 850px) {
+  .about-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .about-cols { grid-template-columns: minmax(0, 1fr); }
+  .about .about-toc .pbtn { flex: 1 1 auto; }
+}
+body.has-shell .about a.about-tile, body.has-shell .about a.about-tile b { color: var(--c-text); }
+.about-tile { min-height: 44px; }
+.about-news { list-style: none; margin: 0 0 12px; padding: 0; }
+.about-news li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--c-line); margin: 0; }
+.about-news b { color: var(--c-link); font-size: var(--fs-13); }
+
+/* R1.4.1 (Клауд, 29.11): «О выпуске» на компьютере — кнопки разделов 34 px, как на остальных внутренних страницах; ≤ 850 px — 44 px без изменений */
+@media (min-width: 851px) and (pointer: fine) {
+  body.has-shell .about-toc .pbtn { height: 34px; min-height: 34px; padding: 0 12px; }
+}
