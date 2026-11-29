@@ -15,6 +15,13 @@ if (release.manifestSha256 && manifestSha !== release.manifestSha256) throw new 
 const manifest = JSON.parse(manifestBytes);
 if (manifest.release !== release.release || manifest.files.length !== release.files - 1) throw new Error("Wrong release");
 const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", pdf: "application/pdf", glb: "model/gltf-binary", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+const barashi = release.version === "barashi-r1-0";
+const barashiMime = {
+  html: mime.html, js: mime.js, css: mime.css, json: mime.json,
+  png: mime.png, jpg: mime.jpg, jpeg: "image/jpeg",
+  pdf: mime.pdf, glb: mime.glb, woff2: "font/woff2",
+  csv: "text/csv; charset=utf-8"
+};
 await mkdir(root, { recursive: true });
 const files = {}, blobs = new Map(), packs = {};
 let part = 0, offset = 0, handle, packHash;
@@ -26,6 +33,11 @@ async function closePack() {
 const sourceFiles = manifest.files.map(file => ({ ...file, bytes: release.version === "v8" ? file.size : file.bytes }));
 for (const file of [...sourceFiles, { path: "MANIFEST.json", bytes: manifestBytes.length, sha256: manifestSha }]) {
   if (path.isAbsolute(file.path) || file.path.split("/").some(p => !p || p === ".." || p === ".") || file.path.includes("\\")) throw new Error("Unsafe path");
+  const extension = path.extname(file.path).slice(1);
+  const types = barashi ? barashiMime : mime;
+  const suffix = barashi ? extension.toLowerCase() : extension;
+  const contentType = Object.hasOwn(types, suffix) ? types[suffix] : undefined;
+  if (barashi && !contentType) throw new Error(`Unsupported Barashi runtime file: ${file.path}`);
   const filename = path.join(source, file.path);
   if (!(await lstat(filename)).isFile()) throw new Error("Non-file payload");
   const data = await readFile(filename);
@@ -33,8 +45,8 @@ for (const file of [...sourceFiles, { path: "MANIFEST.json", bytes: manifestByte
   let blob = blobs.get(file.sha256);
   if (!blob) {
     // Deduplicate identical payloads; keep every original URL and every source byte.
-    const gzip = gzipSync(data, { level: 9 });
-    const compress = !/\.(pdf|glb)$/i.test(file.path) && gzip.length < data.length * 0.95;
+    const gzip = /\.(pdf|glb)$/i.test(file.path) ? null : gzipSync(data, { level: 9 });
+    const compress = gzip !== null && gzip.length < data.length * 0.95;
     const stored = compress ? gzip : data;
     if (!handle || (offset && offset + stored.length > 32 * 1024 * 1024)) {
       await closePack();
@@ -48,7 +60,7 @@ for (const file of [...sourceFiles, { path: "MANIFEST.json", bytes: manifestByte
     offset += stored.length;
     blobs.set(file.sha256, blob);
   }
-  files[file.path] = { ...blob, bytes: data.length, sha256: file.sha256, contentType: mime[path.extname(file.path).slice(1)] ?? "application/octet-stream" };
+  files[file.path] = { ...blob, bytes: data.length, sha256: file.sha256, contentType: contentType ?? "application/octet-stream" };
 }
 await closePack();
 await writeFile(path.join(root, "index.json"), JSON.stringify({ release: manifest.release, archiveSha256: release.sha256, sourceManifestSha256: manifestSha, packs, files }));

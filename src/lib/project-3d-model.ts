@@ -118,6 +118,18 @@ const factoryModel: Project3dModel = {
   publicUrl: "/models/proizvodstvenny-korpus"
 };
 
+const barashiModel: Project3dModel = {
+  slug: "barashi",
+  title: "3D Атлас церкви Воскресения в Барашах",
+  subtitle: "Обмерная модель, росписи и варианты реставрации",
+  revision: "R1.0",
+  updatedAt: "30.11.2026",
+  disclaimer: "Изучение памятника по обмерам, сканам и архивам. Варианты реставрации требуют отдельного согласования.",
+  assetPath: "src/assets/project-models/barashi-r1-0",
+  assetBaseUrl: "/model-assets/barashi-r1-0/",
+  publicUrl: "/models/barashi"
+};
+
 // Explicit publication allowlist. Never resolve arbitrary project IDs on a public route.
 export function getPublicProject3dModel(slug: string): Project3dModel | null {
   if (slug === "troitsk-building-24") return troitskPublicModel;
@@ -127,6 +139,7 @@ export function getPublicProject3dModel(slug: string): Project3dModel | null {
   if (slug === goluboeFieldPilot.slug) return goluboeFieldPilot;
   if (slug === stolarnyModel.slug) return stolarnyModel;
   if (slug === factoryModel.slug) return factoryModel;
+  if (slug === barashiModel.slug) return barashiModel;
   return null;
 }
 
