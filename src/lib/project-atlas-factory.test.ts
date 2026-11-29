@@ -6,6 +6,7 @@ import { GET as getTerrainAsset } from "@/app/model-assets/proizvodstvenny-korpu
 import { GET as getInterfaceAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-3/[...asset]/route";
 import { GET as getRebarCardAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-3-1/[...asset]/route";
 import { GET as getCoordinationAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-4/[...asset]/route";
+import { GET as getRefinedAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-4-1/[...asset]/route";
 import { GET as getAlias } from "@/app/models/[slug]/route";
 import { getProject3dModel } from "./project-3d-model";
 
@@ -18,6 +19,7 @@ const terrainPrefix = "/model-assets/proizvodstvenny-korpus-r1-2/";
 const interfacePrefix = "/model-assets/proizvodstvenny-korpus-r1-3/";
 const rebarCardPrefix = "/model-assets/proizvodstvenny-korpus-r1-3-1/";
 const coordinationPrefix = "/model-assets/proizvodstvenny-korpus-r1-4/";
+const refinedPrefix = "/model-assets/proizvodstvenny-korpus-r1-4-1/";
 const asset = (file: string, headers?: HeadersInit) =>
   getAsset(new Request(origin + prefix + file, { headers }), { params: { asset: file.split("/") } });
 
@@ -25,7 +27,7 @@ describe("Factory atlas R1.0", () => {
   it("publishes only the named atlas alias and preserves private project lookup", async () => {
     const response = await getAlias(new Request(origin + "/models/" + slug + "?next=https://offsite.test"), { params: { slug } });
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(coordinationPrefix + "index.html");
+    expect(response.headers.get("location")).toBe(refinedPrefix + "index.html");
     expect(response.headers.get("cache-control")).toBe("no-store");
     const unknown = await getAlias(new Request(origin + "/models/" + slug + "-r0-3"), { params: { slug: slug + "-r0-3" } });
     expect(unknown.status).toBe(404);
@@ -196,5 +198,45 @@ describe("Factory atlas R1.0", () => {
     const worker = await assetFor("service-worker.js");
     expect(worker.headers.get("service-worker-allowed")).toBe(coordinationPrefix);
     expect(await (await assetFor("assets/offline-manifest.js")).text()).toContain("project/ifc-coordination.html");
+  });
+
+  it("serves the R1.4.1 interface with its own manifest and offline scope", async () => {
+    const assetFor = (name: string, headers?: HeadersInit) =>
+      getRefinedAsset(new Request(origin + refinedPrefix + name, { headers }), { params: { asset: name.split("/") } });
+    const manifest = await assetFor("MANIFEST.json");
+    expect(manifest.status).toBe(200);
+    expect(manifest.headers.get("etag")).toBe('"dcd66cf5e107877e06651a1cbb2f67d45180fee13b1d6a7e8a985f12ab14e00f"');
+    const sealed = await manifest.json() as { release: string; files: { path: string }[] };
+    expect(sealed.release).toBe("R1.4.1");
+    expect(sealed.files).toHaveLength(36880);
+    expect(sealed.files.some(({ path }) => /\.(?:ifc|ifczip|bcf|bcfzip)$/i.test(path))).toBe(false);
+
+    const about = await assetFor("ABOUT.html");
+    expect(about.status).toBe(200);
+    expect(about.headers.get("content-security-policy")).toContain("font-src " + origin + refinedPrefix);
+    expect(await about.text()).toContain("листов и фрагментов ПД");
+
+    const worker = await assetFor("service-worker.js");
+    expect(worker.status).toBe(200);
+    expect(worker.headers.get("service-worker-allowed")).toBe(refinedPrefix);
+    await worker.body?.cancel();
+    expect(await (await assetFor("assets/offline-manifest.js")).text()).toContain("pkg-7410a6d69488");
+
+    for (const filename of ["project/collisions-data.js", "data/rd_remarks_final.js"]) {
+      const source = await assetFor(filename);
+      expect(source.status).toBe(200);
+      const script = await source.text();
+      expect(script.match(/Проверить пространственную привязку по проектной документации\./g)).toHaveLength(438);
+      expect(script).not.toContain("Проверить пространственную привязку по рабочей документации.");
+    }
+
+    const pdf = await assetFor("albums/pdf-07.pdf", { Range: "bytes=0-4" });
+    expect(pdf.status).toBe(206);
+    expect(await pdf.text()).toBe("%PDF-");
+    const previous = await getCoordinationAsset(new Request(origin + coordinationPrefix + "MANIFEST.json"), {
+      params: { asset: ["MANIFEST.json"] },
+    });
+    expect(previous.headers.get("etag")).toBe('"4e02638d3d4c9b4635cfb861cc262ba43a38d1cf5568d0fe729fe1d43a06f7b0"');
+    await previous.body?.cancel();
   });
 });
