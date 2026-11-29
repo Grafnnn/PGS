@@ -5,6 +5,7 @@ import { GET as getCurrentAsset } from "@/app/model-assets/proizvodstvenny-korpu
 import { GET as getTerrainAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-2/[...asset]/route";
 import { GET as getInterfaceAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-3/[...asset]/route";
 import { GET as getRebarCardAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-3-1/[...asset]/route";
+import { GET as getCoordinationAsset } from "@/app/model-assets/proizvodstvenny-korpus-r1-4/[...asset]/route";
 import { GET as getAlias } from "@/app/models/[slug]/route";
 import { getProject3dModel } from "./project-3d-model";
 
@@ -16,6 +17,7 @@ const currentPrefix = "/model-assets/proizvodstvenny-korpus-r1-1/";
 const terrainPrefix = "/model-assets/proizvodstvenny-korpus-r1-2/";
 const interfacePrefix = "/model-assets/proizvodstvenny-korpus-r1-3/";
 const rebarCardPrefix = "/model-assets/proizvodstvenny-korpus-r1-3-1/";
+const coordinationPrefix = "/model-assets/proizvodstvenny-korpus-r1-4/";
 const asset = (file: string, headers?: HeadersInit) =>
   getAsset(new Request(origin + prefix + file, { headers }), { params: { asset: file.split("/") } });
 
@@ -23,7 +25,7 @@ describe("Factory atlas R1.0", () => {
   it("publishes only the named atlas alias and preserves private project lookup", async () => {
     const response = await getAlias(new Request(origin + "/models/" + slug + "?next=https://offsite.test"), { params: { slug } });
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(rebarCardPrefix + "index.html");
+    expect(response.headers.get("location")).toBe(coordinationPrefix + "index.html");
     expect(response.headers.get("cache-control")).toBe("no-store");
     const unknown = await getAlias(new Request(origin + "/models/" + slug + "-r0-3"), { params: { slug: slug + "-r0-3" } });
     expect(unknown.status).toBe(404);
@@ -161,5 +163,38 @@ describe("Factory atlas R1.0", () => {
     expect(await (await assetFor("project/rebar.html")).text()).toContain("839");
     const worker = await assetFor("service-worker.js");
     expect(worker.headers.get("service-worker-allowed")).toBe(rebarCardPrefix);
+  });
+
+  it("serves the IFC coordination report with its public sources in the R1.4 scope", async () => {
+    const assetFor = (name: string, range?: string) =>
+      getCoordinationAsset(new Request(origin + coordinationPrefix + name, {
+        headers: range ? { Range: range } : undefined,
+      }), { params: { asset: name.split("/") } });
+    const manifest = await assetFor("MANIFEST.json");
+    expect(manifest.headers.get("etag")).toBe('"4e02638d3d4c9b4635cfb861cc262ba43a38d1cf5568d0fe729fe1d43a06f7b0"');
+    const files = (await manifest.json()).files as { path: string }[];
+    expect(files).toHaveLength(36880);
+    expect(files.map(({ path }) => path)).toContain("project/ifc-coordination.html");
+    expect(files.some(({ path }) => /\.(?:ifc|ifczip|bcf|bcfzip)$/i.test(path))).toBe(false);
+
+    const report = await assetFor("project/ifc-coordination.html");
+    expect(report.status).toBe(200);
+    expect(report.headers.get("content-security-policy")).toContain("font-src " + origin + coordinationPrefix);
+    const html = await report.text();
+    expect(html).toContain("Координация IFC");
+    expect(html).toContain("предпроверка");
+    const link = html.match(/href="\.\.\/(albums\/pdf-\d{2}\.pdf)#page=\d+"/);
+    expect(link).not.toBeNull();
+    const pdf = await assetFor(link![1], "bytes=0-4");
+    expect(pdf.status).toBe(206);
+    expect(await pdf.text()).toBe("%PDF-");
+
+    const previousReport = await getRebarCardAsset(new Request(origin + rebarCardPrefix + "project/ifc-coordination.html"), {
+      params: { asset: ["project", "ifc-coordination.html"] },
+    });
+    expect(previousReport.status).toBe(404);
+    const worker = await assetFor("service-worker.js");
+    expect(worker.headers.get("service-worker-allowed")).toBe(coordinationPrefix);
+    expect(await (await assetFor("assets/offline-manifest.js")).text()).toContain("project/ifc-coordination.html");
   });
 });

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Координация IFC · Производственный корпус</title>
+  <link rel="icon" href="../assets/atlas-mark-v3-84.png">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/atlas-shell.css">
+  <link rel="stylesheet" href="../assets/atlas-workspace.css">
+  <link rel="stylesheet" href="sheets.css">
+  <link rel="stylesheet" href="ifc-coordination.css">
+  <script src="config.js"></script>
+  <script src="texts.js"></script>
+  <script src="../data/release-info.js"></script>
+  <script src="../assets/atlas-shell.js" data-root="../"></script>
+  <script defer src="../assets/atlas-workspace.js"></script>
+</head>
+<body class="factory-report-page" data-atlas-report-section="registry">
+<header>
+  <a class="brand" href="../index.html"><img src="../assets/atlas-mark-v3.png" alt="">3D Атлас</a>
+  <a href="../index.html">К модели</a>
+</header>
+<main class="factory-report ifc-coordination">
+  <div class="intro">
+    <p class="project">Производственный корпус · АФП-2026-05-19</p>
+    <h1>Координация IFC</h1>
+    <p class="ifc-status">Статус модели · предпроверка</p>
+    <p>Проверены шесть IFC в общей локальной системе: 3 740 элементов и 21 сочетание файлов, включая внутренние проверки. Объёмных пересечений стало 1 078 вместо 1 089. Исключено 11 пар, новых или увеличенных нет. После правок отдельно учтено 5 649 касаний. Остаются 1 033 пары АР1 × КР1, две по связям СВ‑1 в КПП и 43 в разделе ТХ1.</p>
+  </div>
+  <nav class="tabs" aria-label="Разделы отчёта">
+    <a href="#coord-1">Уточнить до подачи</a>
+<a href="#coord-2">Исправлено по имеющейся ПД</a>
+<a href="#coord-3">Запросы проектировщику</a>
+  </nav>
+  <section class="pane" id="coord-1" aria-labelledby="coord-1-title"><h2 id="coord-1-title">Уточнить до подачи</h2><ul class="ifc-rows"><li class="ifc-row"><h3>АР1 / КР1 · Цоколь и фундаменты</h3><p>В КР1 текстовая часть задаёт низ −1,230 м и толщину 300 мм. На разрезе Б–Б показаны низ около −0,250 м у опоры и толщина 270 мм. Остаются 34 объёмных пересечения, из них 17 с подошвами и 17 с подколонниками. Для подачи нужен согласованный узел цоколя с отметками, толщиной и привязками к опорам и фасадам.</p><ul class="ifc-sources" aria-label="Листы ПД · АР1 / КР1 · Цоколь и фундаменты"><li><a href="../albums/pdf-24.pdf#page=17">КР1 · текстовая часть · PDF 17</a></li><li><a href="../albums/pdf-24.pdf#page=47">КР1 · графическая часть · л. 9</a></li><li><a href="../albums/pdf-04.pdf#page=15">АР1 · текстовая часть · PDF 15</a></li><li><a href="../albums/pdf-04.pdf#page=40">АР1 · графическая часть · л. 4</a></li></ul></li>
+<li class="ifc-row"><h3>КР3 / АР2 / ТХ3 · Плита котельной</h3><p>В IFC КР3 проверены 14 колонн. Толщина плиты по текстовой и графической частям расходится, 300 и 400 мм. Требуется подтвердить толщину и отметку плиты и увязать проёмы и опирание с разрезами АР2 и схемами ТХ3.</p><ul class="ifc-sources" aria-label="Листы ПД · КР3 / АР2 / ТХ3 · Плита котельной"><li><a href="../albums/pdf-26.pdf#page=19">КР3 · текстовая часть · л. 16</a></li><li><a href="../albums/pdf-26.pdf#page=33">КР3 · графическая часть · л. 4</a></li><li><a href="../albums/pdf-05.pdf#page=18">АР2 · графическая часть · л. 4</a></li><li><a href="../albums/pdf-05.pdf#page=19">АР2 · графическая часть · л. 5</a></li><li><a href="../albums/pdf-05.pdf#page=20">АР2 · графическая часть · л. 6</a></li><li><a href="../albums/pdf-37.pdf#page=26">ТХ3 · графическая часть · л. 1</a></li><li><a href="../albums/pdf-37.pdf#page=27">ТХ3 · графическая часть · л. 2</a></li><li><a href="../albums/pdf-37.pdf#page=28">ТХ3 · графическая часть · л. 3</a></li></ul></li>
+<li class="ifc-row"><h3>Требования к подаче</h3><p>Подтвердить задание на проектирование, требования к ЦИМ и IDS, состав файлов и привязку к МСК. Ориентир 80 мм годится для предварительной проверки в применимом профиле. Допуск к подаче определяется требованиями задания и правилами для конкретной пары.</p></li></ul></section>
+<section class="pane" id="coord-2" aria-labelledby="coord-2-title"><h2 id="coord-2-title">Исправлено по имеющейся ПД</h2><ul class="ifc-rows"><li class="ifc-row"><h3>АР1 / КР1 · Торцы перегородок у Стм1</h3><p>На восьми примыканиях устранён общий объём ненесущих перегородок и монолитных стен Стм1. Несущие стены сохранены.</p><ul class="ifc-sources" aria-label="Листы ПД · АР1 / КР1 · Торцы перегородок у Стм1"><li><a href="../albums/pdf-04.pdf#page=37">АР1 · графическая часть · л. 1</a></li><li><a href="../albums/pdf-24.pdf#page=48">КР1 · графическая часть · л. 10</a></li></ul></li>
+<li class="ifc-row"><h3>АР1 / КР1 · Перегородки у колонн Км1</h3><p>На осях 5/2–К и 15/1–К устранён общий объём двух ненесущих перегородок с колоннами Км1. Положение колонн сохранено.</p><ul class="ifc-sources" aria-label="Листы ПД · АР1 / КР1 · Перегородки у колонн Км1"><li><a href="../albums/pdf-04.pdf#page=37">АР1 · графическая часть · л. 1</a></li><li><a href="../albums/pdf-24.pdf#page=48">КР1 · графическая часть · л. 10</a></li></ul></li>
+<li class="ifc-row"><h3>АР1 / КР2 · Санузел МГН в КПП</h3><p>Торец ненесущей стены санузла МГН скорректирован по месту примыкания к полке колонны К2. Устранён заход на 11 мм.</p><ul class="ifc-sources" aria-label="Листы ПД · АР1 / КР2 · Санузел МГН в КПП"><li><a href="../albums/pdf-04.pdf#page=37">АР1 · графическая часть · л. 1</a></li><li><a href="../albums/pdf-25.pdf#page=35">КР2 · графическая часть · л. 6</a></li><li><a href="../albums/pdf-25.pdf#page=37">КР2 · графическая часть · л. 8</a></li></ul></li></ul></section>
+<section class="pane" id="coord-3" aria-labelledby="coord-3-title"><h2 id="coord-3-title">Запросы проектировщику</h2><ul class="ifc-rows"><li class="ifc-row"><h3>КР2 · Связи СВ‑1 в КПП</h3><p>В двух пролётах связей СВ‑1 остались две пары. В документации указан тип фасонки 500×500×8 мм. Наклоны раскосов отличаются. Нужны точные монтажные торцы и посадка деталей для каждого пролёта.</p><ul class="ifc-sources" aria-label="Листы ПД · КР2 · Связи СВ‑1 в КПП"><li><a href="../albums/pdf-25.pdf#page=35">КР2 · графическая часть · л. 6</a></li><li><a href="../albums/pdf-25.pdf#page=37">КР2 · графическая часть · л. 8</a></li></ul></li>
+<li class="ifc-row"><h3>ТХ1 · Места установки фасонины</h3><p>43 пары в ТХ1 относятся к внутрисистемным соединениям. Для 28 углов и 15 врезок нужно подтвердить типоразмеры фасонных частей, изоляцию и привязки. Для проверки блока 3 нужна его авторская модель.</p><ul class="ifc-sources" aria-label="Листы ПД · ТХ1 · Места установки фасонины"><li><a href="../albums/pdf-35.pdf#page=81">ТХ1 · графическая часть · л. 15</a></li><li><a href="../albums/pdf-35.pdf#page=82">ТХ1 · графическая часть · л. 16</a></li><li><a href="../albums/pdf-35.pdf#page=135">ТХ1 · спецификация · л. 53</a></li><li><a href="../albums/pdf-35.pdf#page=136">ТХ1 · спецификация · л. 54</a></li><li><a href="../albums/pdf-35.pdf#page=137">ТХ1 · спецификация · л. 55</a></li><li><a href="../albums/pdf-35.pdf#page=138">ТХ1 · спецификация · л. 56</a></li></ul></li>
+<li class="ifc-row"><h3>Покрытие инженерных разделов</h3><p>Междисциплинарная проверка охватывает шесть доступных IFC. Для увязки остальных инженерных разделов нужны авторские IFC с согласованной геопривязкой.</p></li></ul></section>
+  <nav class="tabs ifc-related" aria-label="Связанные разделы атласа">
+    <a href="sheets.html">Сверка по листам</a>
+    <a href="../RD_REMARKS.html?mode=clashes">Коллизии атласа</a>
+  </nav>
+</main>
+</body>
+</html>

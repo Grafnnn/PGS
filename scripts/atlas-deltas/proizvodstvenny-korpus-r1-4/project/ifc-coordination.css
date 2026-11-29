@@ -1,0 +1,27 @@
+.ifc-coordination .intro > .ifc-status {
+  display: inline-block;
+  margin: 3px 0 10px;
+  padding: 5px 10px;
+  border: 1px solid #cab48a;
+  border-radius: 6px;
+  color: #60441b;
+  background: #fff5df;
+  font-size: 14px;
+  font-weight: 650;
+}
+.ifc-coordination .intro > :last-child { max-width: 75ch; }
+.ifc-coordination .pane { margin-block: 12px; scroll-margin-top: 20px; }
+.ifc-coordination .pane h2 { margin: 0; font-size: 21px; }
+.ifc-coordination :is(.ifc-rows, .ifc-sources) { list-style: none; margin: 0; padding: 0; }
+.ifc-coordination .ifc-row { padding: 13px 0; overflow-wrap: anywhere; }
+.ifc-coordination .ifc-row + .ifc-row { border-top: 1px solid var(--line); }
+.ifc-coordination .ifc-row:last-child { padding-bottom: 0; }
+.ifc-coordination .ifc-row h3 { margin: 0 0 4px; font-size: 17px; }
+.ifc-coordination .ifc-row p { margin: 0; color: var(--muted); }
+.ifc-coordination .ifc-sources { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 2px; }
+.ifc-coordination .ifc-sources a { display: inline-flex; align-items: center; min-height: 34px; }
+.ifc-coordination .ifc-related { margin-top: 18px; }
+@media (max-width: 850px), (pointer: coarse) {
+  .ifc-coordination { padding-bottom: 48px; }
+  .ifc-coordination .ifc-sources a { min-height: 44px; }
+}
