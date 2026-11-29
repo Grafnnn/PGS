@@ -12,7 +12,8 @@ RUN corepack enable && corepack prepare pnpm@11.5.3 --activate
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm prisma generate
-RUN pnpm build
+# Share verified Atlas parts after packaging so the runner keeps every release path.
+RUN pnpm build && node scripts/dedupe-factory-atlas-packs.mjs
 
 FROM node:22-alpine AS runner
 WORKDIR /app
