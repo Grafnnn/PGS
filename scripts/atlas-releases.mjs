@@ -2612,6 +2612,13 @@ const releases = {
       "project/rebar.css", "project/rebar.html", "project/sheets.html", "project/sheets.js", "project/texts.js", "rebar-model.html"
     ]
   },
+  "barashi-r1-0-1": {
+    release: "R1.0.1", directory: "BARASHI_3D_ATLAS", assetDirectory: "barashi-r1-0-1",
+    tag: "atlas-barashi-r1-0-1", archiveName: "BARASHI_R1_0_1_WEB.zip",
+    bytes: 684612795, files: 453, utf8Zip: true,
+    sha256: "e0ae650e0982bf8592a8ede71213f447b28ab0f201fad5b72d094cc379f79945",
+    manifestSha256: "4bd08277d0c36aafe9e3a0f4c69d7960ce961bc134febc17f6a58ec7e9e218f8"
+  },
   "barashi-r1-0": {
     release: "R1.0", directory: "BARASHI_3D_ATLAS", assetDirectory: "barashi-r1-0",
     tag: "atlas-barashi-r1-0", archiveName: "BARASHI_R1_0_WEB.zip",
