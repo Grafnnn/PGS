@@ -15,7 +15,7 @@ if (release.manifestSha256 && manifestSha !== release.manifestSha256) throw new 
 const manifest = JSON.parse(manifestBytes);
 if (manifest.release !== release.release || manifest.files.length !== release.files - 1) throw new Error("Wrong release");
 const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", pdf: "application/pdf", glb: "model/gltf-binary", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
-const barashi = release.version === "barashi-r1-0" || release.version === "barashi-r1-0-1";
+const barashi = release.version === "barashi-r1-0" || release.version === "barashi-r1-0-1" || release.version === "barashi-r1-3-38";
 const barashiMime = {
   html: mime.html, js: mime.js, css: mime.css, json: mime.json,
   png: mime.png, jpg: mime.jpg, jpeg: "image/jpeg",
