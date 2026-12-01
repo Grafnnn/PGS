@@ -121,12 +121,12 @@ const factoryModel: Project3dModel = {
 const barashiModel: Project3dModel = {
   slug: "barashi",
   title: "3D Атлас церкви Воскресения в Барашах",
-  subtitle: "Обмерная модель, росписи и варианты реставрации",
-  revision: "R1.0.1",
-  updatedAt: "30.11.2026",
+  subtitle: "Исторический облик, проектные решения и убранство храма",
+  revision: "R1.3.38",
+  updatedAt: "01.12.2026",
   disclaimer: "Изучение памятника по обмерам, сканам и архивам. Варианты реставрации требуют отдельного согласования.",
-  assetPath: "src/assets/project-models/barashi-r1-0-1",
-  assetBaseUrl: "/model-assets/barashi-r1-0-1/",
+  assetPath: "src/assets/project-models/barashi-r1-3-38",
+  assetBaseUrl: "/model-assets/barashi-r1-3-38/",
   publicUrl: "/models/barashi"
 };
 
