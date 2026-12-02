@@ -30,7 +30,7 @@ describe("Public Barashi restoration release", () => {
   it("redirects to the pinned edition without a session", async () => {
     const response = await GET(new Request("https://pgs.local/models/barashi"), { params: { slug: "barashi" } });
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("/model-assets/barashi-r1-3-41/index.html");
+    expect(response.headers.get("location")).toBe("/model-assets/barashi-r1-3-42/index.html");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.has("set-cookie")).toBe(false);
   });
