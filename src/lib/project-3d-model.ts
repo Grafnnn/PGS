@@ -137,8 +137,8 @@ const barashiPanikadiloModel: Project3dModel = {
   revision: "БАР-04-99.3",
   updatedAt: "03.12.2026",
   disclaimer: "Рабочая редакция для инженерной проверки, обмера и образцов.",
-  assetPath: "src/assets/project-models/barashi-panikadilo-99-3",
-  assetBaseUrl: "/model-assets/barashi-panikadilo-99-3/",
+  assetPath: "src/assets/project-models/barashi-panikadilo-99-3-touch1",
+  assetBaseUrl: "/model-assets/barashi-panikadilo-99-3-touch1/",
   publicUrl: "/models/barashi-panikadilo"
 };
 
