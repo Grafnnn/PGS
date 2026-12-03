@@ -130,6 +130,18 @@ const barashiModel: Project3dModel = {
   publicUrl: "/models/barashi"
 };
 
+const barashiPanikadiloModel: Project3dModel = {
+  slug: "barashi-panikadilo",
+  title: "3D Атлас паникадила У-32",
+  subtitle: "Церковь Воскресения в Барашах · Верхний храм",
+  revision: "БАР-04-99.3",
+  updatedAt: "03.12.2026",
+  disclaimer: "Рабочая редакция для инженерной проверки, обмера и образцов.",
+  assetPath: "src/assets/project-models/barashi-panikadilo-99-3",
+  assetBaseUrl: "/model-assets/barashi-panikadilo-99-3/",
+  publicUrl: "/models/barashi-panikadilo"
+};
+
 // Explicit publication allowlist. Never resolve arbitrary project IDs on a public route.
 export function getPublicProject3dModel(slug: string): Project3dModel | null {
   if (slug === "troitsk-building-24") return troitskPublicModel;
@@ -140,6 +152,7 @@ export function getPublicProject3dModel(slug: string): Project3dModel | null {
   if (slug === stolarnyModel.slug) return stolarnyModel;
   if (slug === factoryModel.slug) return factoryModel;
   if (slug === barashiModel.slug) return barashiModel;
+  if (slug === barashiPanikadiloModel.slug) return barashiPanikadiloModel;
   return null;
 }
 
