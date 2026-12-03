@@ -31,7 +31,7 @@ describe("Public Barashi restoration release", () => {
     const slug = "barashi-panikadilo";
     const response = await GET(new Request("https://pgs.local/models/" + slug), { params: { slug } });
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("/model-assets/barashi-panikadilo-99-3/index.html");
+    expect(response.headers.get("location")).toBe("/model-assets/barashi-panikadilo-99-3-touch1/index.html");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.has("set-cookie")).toBe(false);
   });

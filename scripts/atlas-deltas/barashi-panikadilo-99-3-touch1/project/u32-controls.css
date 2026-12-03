@@ -1,0 +1,20 @@
+.u32-view-panel{position:absolute;z-index:30;bottom:38px;left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;background:var(--panel,#fff);border:1px solid var(--line,#d4d5ce);border-radius:9px;padding:5px;box-shadow:0 2px 10px #15232924;width:max-content;max-width:calc(100% - 24px)}
+.u32-view-panel button,.u32-view-panel select,.u32-view-panel a{font:500 12px/1.25 system-ui;color:var(--text,#213029);padding:6px 9px;border:1px solid var(--line,#c8d1ca);background:var(--panel,#fff);border-radius:5px;text-decoration:none;cursor:pointer}
+.u32-view-panel [aria-pressed=true]{background:#325945;color:white}.u32-light-plot{position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;display:block}
+@media(max-width:700px){.u32-view-panel{bottom:33px;max-width:calc(100% - 12px);gap:3px;width:calc(100% - 20px)}.u32-view-panel button,.u32-view-panel select,.u32-view-panel a{font-size:11px;padding:5px}}
+.u32-dimension-link:not([hidden]){display:inline-flex;align-self:flex-start;margin:8px 14px;padding:5px 10px;color:var(--brand,#235c46);border:1px solid var(--line,#ccd4c8);border-radius:5px;font-weight:600;text-decoration:none}
+
+.u32-active-sources{padding:4px 0 9px}.u32-active-sources a:not([hidden]){display:block;width:fit-content;margin:4px 0;color:var(--brand,#235c46);font-size:12px;line-height:1.35}.u32-w3-limit:not([hidden]){display:block;margin:6px 0;padding:8px 10px;font-size:12px;background:#fff2d6;color:#583e18;border-left:2px solid #b7893b}
+
+@media(max-width:850px) {
+  #right .card-dock > .u32-dimension-link:not([hidden]) {
+    display:flex;align-self:stretch;align-items:center;justify-content:center;
+    min-height:44px;margin:0;padding:6px 10px;text-align:center;
+  }
+  body:has(#right.open) .u32-view-panel [data-dimension-sheet] { display:none; }
+}
+@media(max-width:850px) and (min-height:551px) {
+  body.atlas-prototype #right.card-v12:not(.expanded):has(.card-dock > .u32-dimension-link:not([hidden])) {
+    max-height:min(100%, calc(32dvh + 48px));
+  }
+}
