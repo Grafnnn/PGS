@@ -2615,7 +2615,7 @@ const releases = {
   "barashi-panikadilo-99-3-touch1": {
     release: "БАР-04-99.3", directory: "BARASHI_PANIKADILO_U32", assetDirectory: "barashi-panikadilo-99-3-touch1",
     files: 262, base: "barashi-panikadilo-99-3", rebuildBaseManifest: true,
-    manifestSha256: "d462e6c654a4c2b442089114df054bcb6ac11541035b9af5025ea744ee2ecde3",
+    manifestSha256: "e8c69d802c37ad52284466c4f5e187df12ac5f6d173642e14da3578e7f2baae3",
     overlay: ["assets/offline-manifest.js", "project/u32-controls.css", "project/u32-controls.js"]
   },
   "barashi-panikadilo-99-3": {

@@ -41,20 +41,23 @@ function mount() {
   const dim=document.createElement('a');dim.dataset.dimensionSheet='';dim.hidden=true;p.append(dim);
   const mobileCard=window.matchMedia('(max-width: 850px)');
   const dimensionLink=document.createElement('a');dimensionLink.className='u32-dimension-link';dimensionLink.hidden=true;
+  let drawingFrame=0;
   function activeDrawing(){const id=atlas.selection?.();const n=data.detailPages?.[id];dim.hidden=!n;if(n){dim.href=data.detailURL+'#page='+n;dim.textContent='Лист Д-'+n}
     const side=document.getElementById('right');
     if(!side)return;
-    const title=[...side.querySelectorAll('h2,h3')].find(el=>el.getClientRects().length);
+    const title=side.querySelector('#cardTitle');
     let box=side.querySelector('.u32-active-sources');
     if(!box){
       box=document.createElement('div');box.className='u32-active-sources';
       const source=document.createElement('a');source.className='u32-working-sheet';
       const limit=document.createElement('p');limit.className='u32-w3-limit';box.append(source,limit)
     }
-    if(title&&title.nextElementSibling!==box)title.insertAdjacentElement('afterend',box);else if(!box.isConnected)side.prepend(box);
+    if(title&&title.nextElementSibling!==box)title.insertAdjacentElement('afterend',box);
+    else if(!box.isConnected)(side.querySelector('.card-body')||side).prepend(box);
     const source=box.querySelector('.u32-working-sheet'),limit=box.querySelector('.u32-w3-limit');
-    const target=(mobileCard.matches&&side.querySelector('.card-dock'))||box;
-    if(dimensionLink.parentElement!==target)target.prepend(dimensionLink);
+    const target=mobileCard.matches?side.querySelector('.card-dock'):box;
+    if(target&&dimensionLink.parentElement!==target)target.prepend(dimensionLink);
+    else if(!target)dimensionLink.remove();
     let comparison=box.querySelector('.u32-working-variant');
     if(!comparison){comparison=document.createElement('a');comparison.className='u32-working-variant';box.append(comparison)}
     const variant=id?.startsWith('EL64-W3-')?'W3':id==='К5-63-W5'?'W5':id==='U98-SKIN-VIZ-CORE-S4'?'R52':'';
@@ -66,8 +69,10 @@ function mount() {
     if(!limit.hidden)limit.textContent='Срез 99.3, Ø7,8. В короне кабель пересекает втулку (906,02 мм³), корпус (83,64 мм³), штангу (9,06 мм³) и муфту (0,30 мм³). На стыках осей поворот 8,40° и 19,19°. Монтажный маршрут требует исправления.';
     box.hidden=!id;
   }
-  document.addEventListener('atlas:selection',()=>requestAnimationFrame(activeDrawing));document.addEventListener('atlas:card',()=>requestAnimationFrame(activeDrawing));
-  mobileCard.addEventListener('change',()=>requestAnimationFrame(activeDrawing));
+  function queueDrawing(){cancelAnimationFrame(drawingFrame);drawingFrame=requestAnimationFrame(activeDrawing)}
+  document.addEventListener('atlas:selection',()=>{dim.hidden=true;dimensionLink.hidden=true;queueDrawing()});
+  document.addEventListener('atlas:card',queueDrawing);
+  mobileCard.addEventListener('change',queueDrawing);
   const link=document.createElement('a');link.href='Историческая справка.html';link.textContent='Справка';p.append(link);
   const trial=document.createElement('a');trial.href='узлы/S4.html';trial.textContent='Опытные узлы';p.append(trial);
   stage.append(p);
