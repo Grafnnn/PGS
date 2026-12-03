@@ -15,7 +15,8 @@ if (release.manifestSha256 && manifestSha !== release.manifestSha256) throw new 
 const manifest = JSON.parse(manifestBytes);
 if (manifest.release !== release.release || manifest.files.length !== release.files - 1) throw new Error("Wrong release");
 const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", pdf: "application/pdf", glb: "model/gltf-binary", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
-const barashi = release.version === "barashi-r1-0" || release.version === "barashi-r1-0-1" || release.version === "barashi-r1-3-38" || release.version === "barashi-r1-3-41" || release.version === "barashi-r1-3-42";
+const panikadilo = release.version === "barashi-panikadilo-99-3";
+const barashi = panikadilo || release.version === "barashi-r1-0" || release.version === "barashi-r1-0-1" || release.version === "barashi-r1-3-38" || release.version === "barashi-r1-3-41" || release.version === "barashi-r1-3-42";
 const barashiMime = {
   html: mime.html, js: mime.js, css: mime.css, json: mime.json,
   png: mime.png, jpg: mime.jpg, jpeg: "image/jpeg",
@@ -37,7 +38,12 @@ for (const file of [...sourceFiles, { path: "MANIFEST.json", bytes: manifestByte
   const types = barashi ? barashiMime : mime;
   const suffix = barashi ? extension.toLowerCase() : extension;
   const modelStart = release.version === "barashi-r1-3-42" && file.path === "assets/model-start.bin";
-  const contentType = modelStart ? "application/octet-stream" : Object.hasOwn(types, suffix) ? types[suffix] : undefined;
+  const license = panikadilo && (file.path === "assets/icons/LICENSE" || /^assets\/fonts\/OFL-[A-Za-z]+\.txt$/.test(file.path));
+  const contentType = modelStart ? "application/octet-stream"
+    : panikadilo && suffix === "webp" ? "image/webp"
+    : panikadilo && suffix === "svg" ? mime.svg
+    : license ? "text/plain; charset=utf-8"
+    : Object.hasOwn(types, suffix) ? types[suffix] : undefined;
   if (barashi && !contentType) throw new Error(`Unsupported Barashi runtime file: ${file.path}`);
   const filename = path.join(source, file.path);
   if (!(await lstat(filename)).isFile()) throw new Error("Non-file payload");
