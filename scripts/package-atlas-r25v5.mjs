@@ -16,7 +16,7 @@ const manifest = JSON.parse(manifestBytes);
 if (manifest.release !== release.release || manifest.files.length !== release.files - 1) throw new Error("Wrong release");
 const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", pdf: "application/pdf", glb: "model/gltf-binary", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
 const panikadilo = release.version === "barashi-panikadilo-99-3" || release.version === "barashi-panikadilo-99-3-touch1" ||
-  release.version === "barashi-panikadilo-history-20261204";
+  release.version === "barashi-panikadilo-history-20261204-decor";
 const barashi = panikadilo || release.version === "barashi-r1-0" || release.version === "barashi-r1-0-1" || release.version === "barashi-r1-3-38" || release.version === "barashi-r1-3-41" || release.version === "barashi-r1-3-42";
 const barashiMime = {
   html: mime.html, js: mime.js, css: mime.css, json: mime.json,
