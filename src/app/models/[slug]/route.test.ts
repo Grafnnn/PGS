@@ -27,6 +27,15 @@ async function workspaceRedirect(slug: string, params: string, fixturePrefix?: s
 }
 
 describe("Public Barashi restoration release", () => {
+  it("publishes the historical reconstruction under a separate anonymous alias", async () => {
+    const slug = "barashi-panikadilo-history";
+    const response = await GET(new Request("https://pgs.local/models/" + slug), { params: { slug } });
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("/model-assets/barashi-panikadilo-history-20261204/index.html");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.has("set-cookie")).toBe(false);
+  });
+
   it("publishes the panikadilo independently of the temple", async () => {
     const slug = "barashi-panikadilo";
     const response = await GET(new Request("https://pgs.local/models/" + slug), { params: { slug } });
