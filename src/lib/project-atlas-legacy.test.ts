@@ -14,6 +14,23 @@ const currentGoluboe = "/model-assets/goluboe-vodovod-r1-2-terrain-snapshot/";
 const url = (path: string) => new URL(path, "https://pgs.local");
 
 describe("legacy atlas links", () => {
+  it("isolates the historical atlas worker and serves only its public sources", async () => {
+    const version = "barashi-panikadilo-history-20261204-decor";
+    const prefix = `/model-assets/${version}/`;
+    const get = (file: string, init?: RequestInit) =>
+      projectAtlasR25Response(new Request(url(prefix + file), init), file.split("/"), version);
+    const worker = await get("service-worker.js", { method: "HEAD" });
+    expect(worker.status).toBe(200);
+    expect(worker.headers.get("service-worker-allowed")).toBe(prefix);
+    for (const file of ["albums/bar-04-97.pdf", "albums/historical-details.pdf"]) {
+      const album = await get(file, { headers: { Range: "bytes=0-4" } });
+      expect(album.status).toBe(206);
+      expect(await album.text()).toBe("%PDF-");
+      expect((await get(file, { headers: { Range: "bytes=999999999-" } })).status).toBe(416);
+    }
+    expect((await get("albums/4154b.webp", { method: "HEAD" })).headers.get("content-type")).toBe("image/webp");
+    expect((await get("Сборка/Контроль геометрии.json")).status).toBe(404);
+  });
   it.each(["barashi-panikadilo-99-3", "barashi-panikadilo-99-3-touch1"] as const)("serves panikadilo %s dimension maps with byte ranges and an isolated worker scope", async (version) => {
     const prefix = `/model-assets/${version}/`;
     const pdf = await projectAtlasR25Response(
@@ -79,7 +96,7 @@ describe("legacy atlas links", () => {
     const pkg = JSON.parse(await readFile("package.json", "utf8"));
     expect(pkg.scripts.build).toBe("node scripts/prepare-public-atlases.mjs && next build");
     expect(pkg.scripts.test).toBe("node scripts/prepare-public-atlases.mjs && vitest run");
-    expect((await readdir("src/app/model-assets")).sort()).toEqual(["barashi-panikadilo-99-3", "barashi-panikadilo-99-3-touch1", "barashi-r1-0", "barashi-r1-0-1", "barashi-r1-3-38", "barashi-r1-3-41", "barashi-r1-3-42", "dou200-r1-27", "goluboe-vodovod-r1-10", "goluboe-vodovod-r1-11", "goluboe-vodovod-r1-12", "goluboe-vodovod-r1-13", "goluboe-vodovod-r1-13-1", "goluboe-vodovod-r1-13-2", "goluboe-vodovod-r1-15", "goluboe-vodovod-r1-16", "goluboe-vodovod-r1-16-1", "goluboe-vodovod-r1-17", "goluboe-vodovod-r1-17-1", "goluboe-vodovod-r1-17-2", "goluboe-vodovod-r1-18", "goluboe-vodovod-r1-18-1", "goluboe-vodovod-r1-18-2", "goluboe-vodovod-r1-18-3", "goluboe-vodovod-r1-18-4", "goluboe-vodovod-r1-18-5", "goluboe-vodovod-r1-2-field-pilot-01", "goluboe-vodovod-r1-2-field-pilot-02", "goluboe-vodovod-r1-2-field-pilot-02-ux-01", "goluboe-vodovod-r1-2-terrain-snapshot", "goluboe-vodovod-r1-3", "goluboe-vodovod-r1-4", "goluboe-vodovod-r1-5", "goluboe-vodovod-r1-6", "goluboe-vodovod-r1-7", "goluboe-vodovod-r1-8", "goluboe-vodovod-r1-9", "proizvodstvenny-korpus-r1-0", "proizvodstvenny-korpus-r1-0-1", "proizvodstvenny-korpus-r1-1", "proizvodstvenny-korpus-r1-2", "proizvodstvenny-korpus-r1-3", "proizvodstvenny-korpus-r1-3-1", "proizvodstvenny-korpus-r1-4", "proizvodstvenny-korpus-r1-4-1", "stolarny-r0-3", "stolarny-r0-4", "stolarny-r0-4-1", "troitsk-r25v12-18", "troitsk-r25v12-20", "troitsk-r25v12-21", "troitsk-r25v12-22", "troitsk-r25v12-22-1", "troitsk-r25v12-22-2", "troitsk-r25v12-22-3", "troitsk-r25v12-22-4", "troitsk-r25v12-22-5", "zagoryanka-1500-r1-0"]);
+    expect((await readdir("src/app/model-assets")).sort()).toEqual(["barashi-panikadilo-99-3", "barashi-panikadilo-99-3-touch1", "barashi-panikadilo-history-20261204-decor", "barashi-r1-0", "barashi-r1-0-1", "barashi-r1-3-38", "barashi-r1-3-41", "barashi-r1-3-42", "dou200-r1-27", "goluboe-vodovod-r1-10", "goluboe-vodovod-r1-11", "goluboe-vodovod-r1-12", "goluboe-vodovod-r1-13", "goluboe-vodovod-r1-13-1", "goluboe-vodovod-r1-13-2", "goluboe-vodovod-r1-15", "goluboe-vodovod-r1-16", "goluboe-vodovod-r1-16-1", "goluboe-vodovod-r1-17", "goluboe-vodovod-r1-17-1", "goluboe-vodovod-r1-17-2", "goluboe-vodovod-r1-18", "goluboe-vodovod-r1-18-1", "goluboe-vodovod-r1-18-2", "goluboe-vodovod-r1-18-3", "goluboe-vodovod-r1-18-4", "goluboe-vodovod-r1-18-5", "goluboe-vodovod-r1-2-field-pilot-01", "goluboe-vodovod-r1-2-field-pilot-02", "goluboe-vodovod-r1-2-field-pilot-02-ux-01", "goluboe-vodovod-r1-2-terrain-snapshot", "goluboe-vodovod-r1-3", "goluboe-vodovod-r1-4", "goluboe-vodovod-r1-5", "goluboe-vodovod-r1-6", "goluboe-vodovod-r1-7", "goluboe-vodovod-r1-8", "goluboe-vodovod-r1-9", "proizvodstvenny-korpus-r1-0", "proizvodstvenny-korpus-r1-0-1", "proizvodstvenny-korpus-r1-1", "proizvodstvenny-korpus-r1-2", "proizvodstvenny-korpus-r1-3", "proizvodstvenny-korpus-r1-3-1", "proizvodstvenny-korpus-r1-4", "proizvodstvenny-korpus-r1-4-1", "stolarny-r0-3", "stolarny-r0-4", "stolarny-r0-4-1", "troitsk-r25v12-18", "troitsk-r25v12-20", "troitsk-r25v12-21", "troitsk-r25v12-22", "troitsk-r25v12-22-1", "troitsk-r25v12-22-2", "troitsk-r25v12-22-3", "troitsk-r25v12-22-4", "troitsk-r25v12-22-5", "zagoryanka-1500-r1-0"]);
     expect((await readdir("public")).includes("model-assets")).toBe(false);
   });
   it.each([
