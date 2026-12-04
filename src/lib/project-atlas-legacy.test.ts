@@ -99,6 +99,14 @@ describe("legacy atlas links", () => {
       expect(target.hash).toBe(source.hash);
     }
   });
+  it("materializes atlas packs once, in the final Docker stage", async () => {
+    const dockerfile = await readFile("Dockerfile", "utf8");
+    const [builder, runner] = dockerfile.split("FROM node:22-alpine AS runner");
+    expect(builder).toContain("RUN pnpm exec next build");
+    expect(builder).not.toMatch(/RUN pnpm build|prepare-public-atlases\.mjs/);
+    expect(runner).toContain("COPY --from=builder /app/src ./src");
+    expect(runner).toContain("node scripts/prepare-public-atlases.mjs && node scripts/dedupe-factory-atlas-packs.mjs");
+  });
   it("packages current atlases without restoring retired public routes", async () => {
     const pkg = JSON.parse(await readFile("package.json", "utf8"));
     expect(pkg.scripts.build).toBe("node scripts/prepare-public-atlases.mjs && next build");
