@@ -2612,6 +2612,14 @@ const releases = {
       "project/rebar.css", "project/rebar.html", "project/sheets.html", "project/sheets.js", "project/texts.js", "rebar-model.html"
     ]
   },
+  "barashi-panikadilo-history-20261204-decor": {
+    release: "barashi-u32-history-20261204-decor", directory: "BARASHI_PANIKADILO_HISTORY",
+    assetDirectory: "barashi-panikadilo-history-20261204-decor",
+    tag: "atlas-barashi-panikadilo-history-20261204-decor", archiveName: "BARASHI_PANIKADILO_HISTORY_1929_20261204_DECOR_WEB.zip",
+    bytes: 30489388, files: 215, utf8Zip: true,
+    sha256: "bf0e7668b9e10b3121e850311ca4b57aefa56490e48c33b76ace9a075df788be",
+    manifestSha256: "74e3b096223b8c16e8e8d50ffedc8b435106ec6868eb7dc0ebdd6988d7613b56"
+  },
   "barashi-panikadilo-99-3-touch1": {
     release: "БАР-04-99.3", directory: "BARASHI_PANIKADILO_U32", assetDirectory: "barashi-panikadilo-99-3-touch1",
     files: 262, base: "barashi-panikadilo-99-3", rebuildBaseManifest: true,
