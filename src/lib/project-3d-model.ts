@@ -146,11 +146,11 @@ const barashiPanikadiloHistory: Project3dModel = {
   slug: "barashi-panikadilo-history",
   title: "Исторический облик паникадила У-32",
   subtitle: "Церковь Воскресения в Барашах · реконструкция по снимкам 1929 года",
-  revision: "Исторический облик R2 · 04.12.2026",
-  updatedAt: "04.12.2026",
+  revision: "Исторический облик R3.2 · 05.12.2026",
+  updatedAt: "05.12.2026",
   disclaimer: "Реконструкция по фотографиям и описи, не обмерная или монтажная модель.",
-  assetPath: "src/assets/project-models/barashi-panikadilo-history-r2",
-  assetBaseUrl: "/model-assets/barashi-panikadilo-history-r2/",
+  assetPath: "src/assets/project-models/barashi-panikadilo-history-r3-2",
+  assetBaseUrl: "/model-assets/barashi-panikadilo-history-r3-2/",
   publicUrl: "/models/barashi-panikadilo-history"
 };
 
