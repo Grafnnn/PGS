@@ -2620,6 +2620,14 @@ const releases = {
     sha256: "bf0e7668b9e10b3121e850311ca4b57aefa56490e48c33b76ace9a075df788be",
     manifestSha256: "74e3b096223b8c16e8e8d50ffedc8b435106ec6868eb7dc0ebdd6988d7613b56"
   },
+  "barashi-panikadilo-history-r2": {
+    release: "barashi-u32-history-20261204-photo-review", directory: "BARASHI_PANIKADILO_HISTORY_R2",
+    assetDirectory: "barashi-panikadilo-history-r2",
+    tag: "atlas-barashi-panikadilo-history-r2", archiveName: "BARASHI_PANIKADILO_HISTORY_R2_WEB.zip",
+    bytes: 46627132, files: 247, utf8Zip: true,
+    sha256: "6e9c147f304387cbd7a8912b71dd1ed9af1ced1a37e429fbdf5415c954647eaa",
+    manifestSha256: "f7ac9a1b83c15a6c874e31e481f17808656ed9db0e4cac9fab36d40914943663"
+  },
   "barashi-panikadilo-99-3-touch1": {
     release: "БАР-04-99.3", directory: "BARASHI_PANIKADILO_U32", assetDirectory: "barashi-panikadilo-99-3-touch1",
     files: 262, base: "barashi-panikadilo-99-3", rebuildBaseManifest: true,

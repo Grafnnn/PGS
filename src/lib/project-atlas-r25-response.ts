@@ -5,7 +5,7 @@ import { createGunzip } from "node:zlib";
 import { acceptsProjectModelGzip } from "@/lib/project-model-embed";
 
 export const ATLAS_R25_PREFIX = "/model-assets/troitsk-r25v12-18/";
-type AtlasVersion = "v12-18" | "v12-20" | "v12-21" | "v12-22" | "v12-22-1" | "v12-22-2" | "v12-22-3" | "v12-22-4" | "v12-22-5" | "dou200-r1-27" | "zagoryanka-1500-r1-0" | "goluboe-vodovod-r1-2-terrain-snapshot" | "goluboe-vodovod-r1-2-field-pilot-01" | "goluboe-vodovod-r1-2-field-pilot-02" | "goluboe-vodovod-r1-2-field-pilot-02-ux-01" | "goluboe-vodovod-r1-3" | "goluboe-vodovod-r1-4" | "goluboe-vodovod-r1-5" | "goluboe-vodovod-r1-6" | "goluboe-vodovod-r1-7" | "goluboe-vodovod-r1-8" | "goluboe-vodovod-r1-9" | "goluboe-vodovod-r1-10" | "goluboe-vodovod-r1-11" | "goluboe-vodovod-r1-12" | "goluboe-vodovod-r1-13" | "goluboe-vodovod-r1-13-1" | "goluboe-vodovod-r1-13-2" | "goluboe-vodovod-r1-15" | "goluboe-vodovod-r1-16" | "goluboe-vodovod-r1-16-1" | "goluboe-vodovod-r1-17" | "goluboe-vodovod-r1-17-1" | "goluboe-vodovod-r1-17-2" | "goluboe-vodovod-r1-18" | "goluboe-vodovod-r1-18-1" | "goluboe-vodovod-r1-18-2" | "goluboe-vodovod-r1-18-3" | "goluboe-vodovod-r1-18-4" | "goluboe-vodovod-r1-18-5" | "stolarny-r0-3" | "stolarny-r0-4" | "stolarny-r0-4-1" | "proizvodstvenny-korpus-r1-0" | "proizvodstvenny-korpus-r1-0-1" | "proizvodstvenny-korpus-r1-1" | "proizvodstvenny-korpus-r1-2" | "proizvodstvenny-korpus-r1-3" | "proizvodstvenny-korpus-r1-3-1" | "proizvodstvenny-korpus-r1-4" | "proizvodstvenny-korpus-r1-4-1" | "barashi-r1-0" | "barashi-r1-0-1" | "barashi-r1-3-38" | "barashi-r1-3-41" | "barashi-r1-3-42" | "barashi-panikadilo-99-3" | "barashi-panikadilo-99-3-touch1" | "barashi-panikadilo-history-20261204-decor";
+type AtlasVersion = "v12-18" | "v12-20" | "v12-21" | "v12-22" | "v12-22-1" | "v12-22-2" | "v12-22-3" | "v12-22-4" | "v12-22-5" | "dou200-r1-27" | "zagoryanka-1500-r1-0" | "goluboe-vodovod-r1-2-terrain-snapshot" | "goluboe-vodovod-r1-2-field-pilot-01" | "goluboe-vodovod-r1-2-field-pilot-02" | "goluboe-vodovod-r1-2-field-pilot-02-ux-01" | "goluboe-vodovod-r1-3" | "goluboe-vodovod-r1-4" | "goluboe-vodovod-r1-5" | "goluboe-vodovod-r1-6" | "goluboe-vodovod-r1-7" | "goluboe-vodovod-r1-8" | "goluboe-vodovod-r1-9" | "goluboe-vodovod-r1-10" | "goluboe-vodovod-r1-11" | "goluboe-vodovod-r1-12" | "goluboe-vodovod-r1-13" | "goluboe-vodovod-r1-13-1" | "goluboe-vodovod-r1-13-2" | "goluboe-vodovod-r1-15" | "goluboe-vodovod-r1-16" | "goluboe-vodovod-r1-16-1" | "goluboe-vodovod-r1-17" | "goluboe-vodovod-r1-17-1" | "goluboe-vodovod-r1-17-2" | "goluboe-vodovod-r1-18" | "goluboe-vodovod-r1-18-1" | "goluboe-vodovod-r1-18-2" | "goluboe-vodovod-r1-18-3" | "goluboe-vodovod-r1-18-4" | "goluboe-vodovod-r1-18-5" | "stolarny-r0-3" | "stolarny-r0-4" | "stolarny-r0-4-1" | "proizvodstvenny-korpus-r1-0" | "proizvodstvenny-korpus-r1-0-1" | "proizvodstvenny-korpus-r1-1" | "proizvodstvenny-korpus-r1-2" | "proizvodstvenny-korpus-r1-3" | "proizvodstvenny-korpus-r1-3-1" | "proizvodstvenny-korpus-r1-4" | "proizvodstvenny-korpus-r1-4-1" | "barashi-r1-0" | "barashi-r1-0-1" | "barashi-r1-3-38" | "barashi-r1-3-41" | "barashi-r1-3-42" | "barashi-panikadilo-99-3" | "barashi-panikadilo-99-3-touch1" | "barashi-panikadilo-history-20261204-decor" | "barashi-panikadilo-history-r2";
 const atlasDirectories: Record<AtlasVersion, string> = {
   "v12-18": "troitsk-r25v12-18",
   "v12-20": "troitsk-r25v12-20",
@@ -65,7 +65,8 @@ const atlasDirectories: Record<AtlasVersion, string> = {
   "barashi-r1-3-42": "barashi-r1-3-42",
   "barashi-panikadilo-99-3": "barashi-panikadilo-99-3",
   "barashi-panikadilo-99-3-touch1": "barashi-panikadilo-99-3-touch1",
-  "barashi-panikadilo-history-20261204-decor": "barashi-panikadilo-history-20261204-decor"
+  "barashi-panikadilo-history-20261204-decor": "barashi-panikadilo-history-20261204-decor",
+  "barashi-panikadilo-history-r2": "barashi-panikadilo-history-r2"
 };
 type Asset = { pack: string; offset: number; storedBytes: number; bytes: number; compressed: boolean; sha256: string; contentType: string };
 const indexes = new Map<AtlasVersion, Promise<{ files: Record<string, Asset> }>>();
@@ -101,7 +102,7 @@ export async function projectAtlasR25Response(request: Request, segments: string
     const locations = [...new Set([new URL(request.url).origin, "https://pgs-frankfurt.onrender.com"])].map(host => host + prefix).join(" ");
     if (name.endsWith(".html") || name === "service-worker.js") {
       const panikadilo = version === "barashi-panikadilo-99-3" || version === "barashi-panikadilo-99-3-touch1" ||
-        version === "barashi-panikadilo-history-20261204-decor";
+        version === "barashi-panikadilo-history-20261204-decor" || version === "barashi-panikadilo-history-r2";
       const fontPolicy = localFonts || panikadilo ? ` font-src ${locations};` : "";
       // Three.js reads textures embedded in the Barashi GLB through temporary object URLs.
       const connectSources = rendersBarashiGLB && name === "index.html" ? `blob: ${locations}` : locations;
