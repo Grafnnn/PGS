@@ -55,10 +55,10 @@ describe("Public Barashi restoration release", () => {
 });
 
 describe("Atlas workspace menu deep links", () => {
-  it("routes the anonymous Kislovsky URL to release 31 and preserves the workspace", async () => {
+  it("routes the anonymous Kislovsky URL to release 33 and preserves the workspace", async () => {
     const response = await workspaceRedirect("kislovsky", "aws=registry&awsTab=specification&next=elsewhere");
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("/model-assets/kislovsky-v31/index.html?aws=registry&awsTab=specification");
+    expect(response.headers.get("location")).toBe("/model-assets/kislovsky-v33/index.html?aws=registry&awsTab=specification");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.has("set-cookie")).toBe(false);
   });
