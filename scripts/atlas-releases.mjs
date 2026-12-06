@@ -2628,6 +2628,13 @@ const releases = {
     sha256: "6e9c147f304387cbd7a8912b71dd1ed9af1ced1a37e429fbdf5415c954647eaa",
     manifestSha256: "f7ac9a1b83c15a6c874e31e481f17808656ed9db0e4cac9fab36d40914943663"
   },
+  "kislovsky-v31": {
+    release: "KISLOVSKY_V31", directory: "KISLOVSKY_V31", assetDirectory: "kislovsky-v31",
+    tag: "atlas-kislovsky-v31", archiveName: "KISLOVSKY_V31_WEB.zip",
+    bytes: 405882249, files: 3248, utf8Zip: true,
+    sha256: "078cc997f5b252b14b4c33007c5dc8dd07baf3c18ea889c712cab020ba7903d3",
+    manifestSha256: "a3dbd059266440679fb35a05ea2127ec78b3c50900649bd58b1a9be8c8d64e7f"
+  },
   "barashi-panikadilo-history-r3-2": {
     release: "barashi-u32-history-r32-joint-20261205-bd62e831", directory: "BARASHI_PANIKADILO_HISTORY_R3_2",
     assetDirectory: "barashi-panikadilo-history-r3-2",

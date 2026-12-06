@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { projectAtlasR25Response } from "./project-atlas-r25-response";
+
+const version = "kislovsky-v31";
+const prefix = `/model-assets/${version}/`;
+function get(file: string, init?: RequestInit) {
+  const parts = file.split("/");
+  return projectAtlasR25Response(new Request("https://pgs.local" + prefix + parts.map(encodeURIComponent).join("/"), init), parts, version);
+}
+
+describe("Kislovsky public Atlas 31", () => {
+  it("serves the model and supporting pages with release-scoped policies", async () => {
+    for (const page of ["index.html", "SPECIFICATIONS.html", "RD_REMARKS.html"]) {
+      const response = await get(page, { method: "HEAD" });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-security-policy")).toContain(`font-src https://pgs.local${prefix}`);
+    }
+    const worker = await get("service-worker.js", { method: "HEAD" });
+    expect(worker.status).toBe(200);
+    expect(worker.headers.get("service-worker-allowed")).toBe(prefix);
+    expect((await get("assets/fonts/GolosText-Regular.woff2", { method: "HEAD" })).headers.get("content-type")).toBe("font/woff2");
+  });
+
+  it("serves Unicode drawing and workbook paths and excludes working materials", async () => {
+    const file = "albums/источник-8d37cd4a13c23d67.pdf";
+    const pdf = await get(file, { headers: { Range: "bytes=0-4" } });
+    expect(pdf.status).toBe(206);
+    expect(await pdf.text()).toBe("%PDF-");
+    expect((await get(file, { headers: { Range: "bytes=999999999-" } })).status).toBe(416);
+    const xlsx = await get("specifications/Спецификация Кисловского 31.xlsx", { method: "HEAD" });
+    expect(xlsx.status).toBe(200);
+    expect(xlsx.headers.get("content-type")).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    for (const excluded of ["Контроль/MANIFEST_SHA256.txt", "data/IMPORT_MARKER.json",
+      "rd_remarks_final/Первичные расчётные опоры 31.json", "rd_remarks_final/ПВ4 — кровельная проходка, макет 31.1.glb"]) {
+      expect((await get(excluded)).status).toBe(404);
+    }
+  });
+});

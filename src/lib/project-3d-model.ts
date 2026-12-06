@@ -154,6 +154,19 @@ const barashiPanikadiloHistory: Project3dModel = {
   publicUrl: "/models/barashi-panikadilo-history"
 };
 
+const kislovskyModel: Project3dModel = {
+  slug: "kislovsky",
+  title: "3D Атлас — Кисловский",
+  subtitle: "Малый Кисловский переулок, д. 9, стр. 1",
+  revision: "31",
+  updatedAt: "06.12.2026",
+  disclaimer: "Координационный атлас. Не утверждение рабочей документации и не исполнительная съёмка.",
+  assetPath: "src/assets/project-models/kislovsky-v31",
+  assetBaseUrl: "/model-assets/kislovsky-v31/",
+  supportsWorkspaceMenuQuery: true,
+  publicUrl: "/models/kislovsky"
+};
+
 // Explicit publication allowlist. Never resolve arbitrary project IDs on a public route.
 export function getPublicProject3dModel(slug: string): Project3dModel | null {
   if (slug === "troitsk-building-24") return troitskPublicModel;
@@ -163,6 +176,7 @@ export function getPublicProject3dModel(slug: string): Project3dModel | null {
   if (slug === goluboeFieldPilot.slug) return goluboeFieldPilot;
   if (slug === stolarnyModel.slug) return stolarnyModel;
   if (slug === factoryModel.slug) return factoryModel;
+  if (slug === kislovskyModel.slug) return kislovskyModel;
   if (slug === barashiModel.slug) return barashiModel;
   if (slug === barashiPanikadiloModel.slug) return barashiPanikadiloModel;
   if (slug === barashiPanikadiloHistory.slug) return barashiPanikadiloHistory;

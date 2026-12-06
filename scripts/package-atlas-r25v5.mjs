@@ -19,6 +19,7 @@ const panikadilo = release.version === "barashi-panikadilo-99-3" || release.vers
   release.version === "barashi-panikadilo-history-20261204-decor" || release.version === "barashi-panikadilo-history-r2" ||
   release.version === "barashi-panikadilo-history-r3-2";
 const barashi = panikadilo || release.version === "barashi-r1-0" || release.version === "barashi-r1-0-1" || release.version === "barashi-r1-3-38" || release.version === "barashi-r1-3-41" || release.version === "barashi-r1-3-42";
+const kislovsky = release.version === "kislovsky-v31";
 const barashiMime = {
   html: mime.html, js: mime.js, css: mime.css, json: mime.json,
   png: mime.png, jpg: mime.jpg, jpeg: "image/jpeg",
@@ -40,13 +41,16 @@ for (const file of [...sourceFiles, { path: "MANIFEST.json", bytes: manifestByte
   const types = barashi ? barashiMime : mime;
   const suffix = barashi ? extension.toLowerCase() : extension;
   const modelStart = release.version === "barashi-r1-3-42" && file.path === "assets/model-start.bin";
-  const license = panikadilo && (file.path === "assets/icons/LICENSE" || /^assets\/fonts\/OFL-[A-Za-z]+\.txt$/.test(file.path));
+  const license = (panikadilo || kislovsky) && (file.path === "assets/icons/LICENSE" || /^assets\/fonts\/OFL-[A-Za-z]+\.txt$/.test(file.path));
   const contentType = modelStart ? "application/octet-stream"
+    : kislovsky && extension === "woff2" ? "font/woff2"
+    : kislovsky && extension === "tsv" ? "text/tab-separated-values; charset=utf-8"
     : panikadilo && suffix === "webp" ? "image/webp"
     : panikadilo && suffix === "svg" ? mime.svg
     : license ? "text/plain; charset=utf-8"
     : Object.hasOwn(types, suffix) ? types[suffix] : undefined;
   if (barashi && !contentType) throw new Error(`Unsupported Barashi runtime file: ${file.path}`);
+  if (kislovsky && !contentType) throw new Error(`Unsupported Kislovsky runtime file: ${file.path}`);
   const filename = path.join(source, file.path);
   if (!(await lstat(filename)).isFile()) throw new Error("Non-file payload");
   const data = await readFile(filename);
