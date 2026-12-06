@@ -44,7 +44,8 @@ export async function GET(request: Request, { params }: { params: { slug: string
   if (response.status !== 307) return response;
   const fieldPilot = params.slug === "goluboe-vodovod-field-pilot";
   const goluboe = params.slug === "goluboe-vodovod" || fieldPilot;
-  const workspaceMenu = model.supportsWorkspaceMenuQuery && (goluboe || params.slug === "troitsk-building-24");
+  const workspaceMenu = model.supportsWorkspaceMenuQuery &&
+    (goluboe || params.slug === "troitsk-building-24" || params.slug === "kislovsky");
   if (!goluboe && !workspaceMenu) return response;
 
   const input = new URL(request.url);
