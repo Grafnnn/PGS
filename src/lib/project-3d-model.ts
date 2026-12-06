@@ -158,11 +158,11 @@ const kislovskyModel: Project3dModel = {
   slug: "kislovsky",
   title: "3D Атлас — Кисловский",
   subtitle: "Малый Кисловский переулок, д. 9, стр. 1",
-  revision: "31",
+  revision: "33",
   updatedAt: "06.12.2026",
   disclaimer: "Координационный атлас. Не утверждение рабочей документации и не исполнительная съёмка.",
-  assetPath: "src/assets/project-models/kislovsky-v31",
-  assetBaseUrl: "/model-assets/kislovsky-v31/",
+  assetPath: "src/assets/project-models/kislovsky-v33",
+  assetBaseUrl: "/model-assets/kislovsky-v33/",
   supportsWorkspaceMenuQuery: true,
   publicUrl: "/models/kislovsky"
 };

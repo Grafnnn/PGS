@@ -19,7 +19,7 @@ const panikadilo = release.version === "barashi-panikadilo-99-3" || release.vers
   release.version === "barashi-panikadilo-history-20261204-decor" || release.version === "barashi-panikadilo-history-r2" ||
   release.version === "barashi-panikadilo-history-r3-2";
 const barashi = panikadilo || release.version === "barashi-r1-0" || release.version === "barashi-r1-0-1" || release.version === "barashi-r1-3-38" || release.version === "barashi-r1-3-41" || release.version === "barashi-r1-3-42";
-const kislovsky = release.version === "kislovsky-v31";
+const kislovsky = release.version === "kislovsky-v31" || release.version === "kislovsky-v33";
 const barashiMime = {
   html: mime.html, js: mime.js, css: mime.css, json: mime.json,
   png: mime.png, jpg: mime.jpg, jpeg: "image/jpeg",

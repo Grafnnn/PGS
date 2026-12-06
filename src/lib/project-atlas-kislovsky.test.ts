@@ -3,6 +3,7 @@ import { projectAtlasR25Response } from "./project-atlas-r25-response";
 
 const version = "kislovsky-v31";
 const prefix = `/model-assets/${version}/`;
+const next = "kislovsky-v33";
 function get(file: string, init?: RequestInit) {
   const parts = file.split("/");
   return projectAtlasR25Response(new Request("https://pgs.local" + prefix + parts.map(encodeURIComponent).join("/"), init), parts, version);
@@ -34,5 +35,25 @@ describe("Kislovsky public Atlas 31", () => {
       "rd_remarks_final/Первичные расчётные опоры 31.json", "rd_remarks_final/ПВ4 — кровельная проходка, макет 31.1.glb"]) {
       expect((await get(excluded)).status).toBe(404);
     }
+  });
+});
+
+describe("Kislovsky public Atlas 33", () => {
+  function get33(file: string, init?: RequestInit) {
+    const parts = file.split("/");
+    return projectAtlasR25Response(new Request("https://pgs.local/model-assets/kislovsky-v33/" + parts.map(encodeURIComponent).join("/"), init), parts, next);
+  }
+
+  it("serves the feeder sources and network worksheets without exposing work files", async () => {
+    expect((await get33("NETWORKS.html", { method: "HEAD" })).status).toBe(200);
+    const tsv = await get33("networks/ЭОМ — 13 фидеров и исходные листы 33.tsv", { method: "HEAD" });
+    expect(tsv.status).toBe(200);
+    expect(tsv.headers.get("content-type")).toBe("text/tab-separated-values; charset=utf-8");
+    const pdf = await get33("albums/источник-25b158be001e6917.pdf", { headers: { Range: "bytes=0-4" } });
+    expect(pdf.status).toBe(206);
+    expect(await pdf.text()).toBe("%PDF-");
+    expect((await get33("service-worker.js", { method: "HEAD" })).headers.get("service-worker-allowed")).toBe("/model-assets/kislovsky-v33/");
+    expect((await get33("networks/ЭОМ короба R32 — контуры и Z.json")).status).toBe(404);
+    expect((await get33("Контроль/MANIFEST_SHA256.txt")).status).toBe(404);
   });
 });
