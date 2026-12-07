@@ -2628,6 +2628,13 @@ const releases = {
     sha256: "6e9c147f304387cbd7a8912b71dd1ed9af1ced1a37e429fbdf5415c954647eaa",
     manifestSha256: "f7ac9a1b83c15a6c874e31e481f17808656ed9db0e4cac9fab36d40914943663"
   },
+  "kislovsky-v43": {
+    release: "KISLOVSKY_V43", directory: "KISLOVSKY_V43", assetDirectory: "kislovsky-v43",
+    tag: "atlas-kislovsky-v43", archiveName: "KISLOVSKY_V43_WEB.zip",
+    bytes: 436242671, files: 3990, utf8Zip: true,
+    sha256: "31f592ab928772ad70d5a3c5814cf2c259575a7bfc8aa22554e16540af257f1b",
+    manifestSha256: "72ace9bf6a3ca6632564dc23b289b6d19e425367e6b1e865bd112c0cd86f6f03"
+  },
   "kislovsky-v33-ui1": {
     release: "KISLOVSKY_V33_UI1", assetDirectory: "kislovsky-v33-ui1",
     base: "kislovsky-v33", files: 3933, rebuildBaseManifest: true,
