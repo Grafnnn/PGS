@@ -79,3 +79,26 @@ describe("Kislovsky public Atlas 33 visibility update", () => {
     expect((await getUi("Контроль/MANIFEST_SHA256.txt")).status).toBe(404);
   });
 });
+
+describe("Kislovsky public Atlas 43", () => {
+  const scoped = "/model-assets/kislovsky-v43/";
+  function get43(file: string, init?: RequestInit) {
+    const parts = file.split("/");
+    return projectAtlasR25Response(new Request("https://pgs.local" + scoped + parts.map(encodeURIComponent).join("/"), init), parts, "kislovsky-v43");
+  }
+
+  it("serves the checked album and workbook from the new scope only", async () => {
+    const workbook = await get43("specifications/Спецификация Кисловского 31.xlsx", { method: "HEAD" });
+    expect(workbook.status).toBe(200);
+    expect(workbook.headers.get("etag")).toBe('"2a1832929d72866053c7a7876a081ff22ec87e1d0de63ccc4001d88c096904c8"');
+    const album = await get43("rd_remarks_final/Кисловский — альбом замечаний 43.pdf", { headers: { Range: "bytes=0-4" } });
+    expect(album.status).toBe(206);
+    expect(album.headers.get("etag")).toBe('"3d2cad3b2235f9811ce0609b2345eb316344c922c4dd8b1fde136215f0027a40"');
+    expect(await album.text()).toBe("%PDF-");
+    expect((await get43("service-worker.js", { method: "HEAD" })).headers.get("service-worker-allowed")).toBe(scoped);
+    for (const file of ["Контроль/MANIFEST_SHA256.txt", "import_map.json", "data/IMPORT_MARKER.json",
+      "rd_remarks_final/ПВ4 — кровельная проходка, макет 31.1.glb", "networks/ЭОМ короба R32 — контуры и Z.json"]) {
+      expect((await get43(file)).status).toBe(404);
+    }
+  });
+});

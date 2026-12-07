@@ -9,6 +9,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { atlasRelease } from "./atlas-releases.mjs";
 import { rebuildAtlasManifest } from "./atlas-overlay-manifest.mjs";
+import { applyAtlasArchiveDelta } from "./atlas-archive-delta.mjs";
 
 const release = atlasRelease(process.argv[2]);
 const archive = release.base ? atlasRelease(release.base) : release;
@@ -33,33 +34,41 @@ async function verifiedCache() {
     return true;
   } catch { return false; }
 }
+async function downloadAndExtract(archive, temp, name) {
+  console.log(`${release.release}: downloading sealed public source ${archive.release}`);
+  const response = await fetch(archive.url, { signal: AbortSignal.timeout(15 * 60 * 1000) });
+  if (!response.ok || !response.body) throw new Error(`Atlas download failed: ${response.status}`);
+  const zip = path.join(temp, name + ".zip"), hash = createHash("sha256");
+  let bytes = 0;
+  await pipeline(Readable.fromWeb(response.body), new Transform({ transform(chunk, encoding, callback) {
+    bytes += chunk.length;
+    if (bytes > archive.bytes) return callback(new Error("Atlas archive exceeds sealed size"));
+    hash.update(chunk); callback(null, chunk);
+  } }), createWriteStream(zip));
+  if (bytes !== archive.bytes || hash.digest("hex") !== archive.sha256) throw new Error("Atlas archive integrity mismatch");
+  const extracted = path.join(temp, name);
+  if (archive.utf8Zip && process.platform === "darwin") {
+    // Apple's unzip can misdecode UTF-8 entry names in ZIPs that use the UTF-8 flag.
+    await mkdir(extracted);
+    await run("/usr/bin/tar", ["-xf", zip, "-C", extracted], { maxBuffer: 1024 * 1024 });
+  } else {
+    const env = archive.utf8Zip ? { ...process.env, LC_ALL: "C.UTF-8" } : process.env;
+    await run("unzip", ["-q", zip, "-d", extracted], { maxBuffer: 1024 * 1024, env });
+  }
+  return path.join(extracted, archive.directory);
+}
+
 if (await verifiedCache()) {
   console.log(`${release.release}: verified local release packs`);
 } else {
   const temp = await mkdtemp(path.join(tmpdir(), `pgs-atlas-r25${release.version}-`));
   try {
-    console.log(`${release.release}: downloading sealed public source ${archive.release}`);
-    const response = await fetch(archive.url, { signal: AbortSignal.timeout(15 * 60 * 1000) });
-    if (!response.ok || !response.body) throw new Error(`Atlas download failed: ${response.status}`);
-    const zip = path.join(temp, "release.zip"), hash = createHash("sha256");
-    let bytes = 0;
-    await pipeline(Readable.fromWeb(response.body), new Transform({ transform(chunk, encoding, callback) {
-      bytes += chunk.length;
-      if (bytes > archive.bytes) return callback(new Error("Atlas archive exceeds sealed size"));
-      hash.update(chunk); callback(null, chunk);
-    } }), createWriteStream(zip));
-    if (bytes !== archive.bytes || hash.digest("hex") !== archive.sha256) throw new Error("Atlas archive integrity mismatch");
-    const extracted = path.join(temp, "source");
-    if (archive.utf8Zip && process.platform === "darwin") {
-      // Apple's unzip can misdecode UTF-8 entry names in ZIPs that use the UTF-8 flag.
-      await mkdir(extracted);
-      await run("/usr/bin/tar", ["-xf", zip, "-C", extracted], { maxBuffer: 1024 * 1024 });
-    } else {
-      const env = archive.utf8Zip ? { ...process.env, LC_ALL: "C.UTF-8" } : process.env;
-      await run("unzip", ["-q", zip, "-d", extracted], { maxBuffer: 1024 * 1024, env });
-    }
-    const source = path.join(extracted, archive.directory);
-    if (release.base) {
+    const source = await downloadAndExtract(archive, temp, "source");
+    if (release.deltaArchive) {
+      if (!release.base || release.overlay) throw new Error("An Atlas archive delta needs exactly one pinned baseline");
+      const delta = await downloadAndExtract(release, temp, "delta");
+      await applyAtlasArchiveDelta(source, delta, archive, release);
+    } else if (release.base) {
       // Materialize a complete new release; no runtime cross-version asset requests.
       const replacements = release.rebuildBaseManifest ? new Map() : null;
       for (const name of release.overlay) {
