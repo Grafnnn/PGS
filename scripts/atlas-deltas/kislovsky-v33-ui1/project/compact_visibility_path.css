@@ -1,0 +1,110 @@
+/* Only the path carrying an active section-set summary is compacted. */
+body.atlas-prototype .stage.atb > .stage-actions > .stage-path.kis-visibility-path {
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+
+body.atlas-prototype .stage.atb > .stage-actions > .stage-path.kis-visibility-path > .kis-visibility-summary {
+  display: inline-flex;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--r-s, 6px);
+  background: transparent;
+  white-space: nowrap;
+  color: var(--c-link, var(--brand));
+  font-size: var(--fs-13, 13px);
+  font-weight: 650;
+}
+
+.kis-visibility-summary::after {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-top: -2px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  content: '';
+}
+
+body.atlas-prototype .stage.atb > .stage-actions > .stage-path.kis-visibility-path
+  > .crumb:not(:first-child):not(.kis-visibility-summary):not(.crumb--mid),
+body.atlas-prototype .stage.atb > .stage-actions > .stage-path.kis-visibility-path
+  > .crumb.crumb--el:last-child {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 24px;
+}
+
+@media (min-width: 851px) {
+  body.atlas-prototype .stage.atb > .stage-actions > .stage-path.kis-visibility-path
+    > .crumb.crumb--mid:not(.kis-visibility-summary) {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 24px;
+  }
+}
+
+.kis-visibility-details {
+  position: fixed;
+  box-sizing: border-box;
+  inset: auto;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--c-line, var(--line));
+  border-radius: var(--r, 12px);
+  background: var(--c-surface, var(--surface));
+  color: var(--c-text, var(--ink));
+  box-shadow: var(--shadow-1, 0 8px 24px rgb(0 0 0 / 15%));
+  font-size: var(--fs-13, 13px);
+  overflow-wrap: anywhere;
+}
+
+.kis-visibility-fallback { z-index: 500; }
+
+.kis-visibility-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kis-visibility-heading h2 { margin: 0; font-size: var(--fs-15, 15px); }
+.kis-visibility-meta { margin: 1px 0 8px; color: var(--c-text-2, var(--muted)); }
+.kis-visibility-list { margin: 0; padding-inline-start: 17px; }
+.kis-visibility-list li { padding-block: 4px; }
+.kis-visibility-selection { margin: 0 0 8px; }
+
+.kis-visibility-details :is(.kis-visibility-dismiss, .kis-visibility-native) {
+  min-height: 28px;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: var(--r-s, 6px);
+  background: transparent;
+  color: var(--c-link, var(--brand));
+  font: inherit;
+}
+
+.kis-visibility-native { margin-top: 6px; }
+.kis-visibility-details button:hover,
+.kis-visibility-summary[aria-expanded='true'] { background: var(--c-surface-2, var(--surface-2)); }
+
+@media (max-width: 850px) {
+  body.atlas-prototype .stage.atb > .stage-actions > .stage-path.kis-visibility-path > .kis-visibility-summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .kis-visibility-details :is(.kis-visibility-dismiss, .kis-visibility-native) { min-height: 44px; }
+}

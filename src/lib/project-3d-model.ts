@@ -161,8 +161,8 @@ const kislovskyModel: Project3dModel = {
   revision: "33",
   updatedAt: "06.12.2026",
   disclaimer: "Координационный атлас. Не утверждение рабочей документации и не исполнительная съёмка.",
-  assetPath: "src/assets/project-models/kislovsky-v33",
-  assetBaseUrl: "/model-assets/kislovsky-v33/",
+  assetPath: "src/assets/project-models/kislovsky-v33-ui1",
+  assetBaseUrl: "/model-assets/kislovsky-v33-ui1/",
   supportsWorkspaceMenuQuery: true,
   publicUrl: "/models/kislovsky"
 };
