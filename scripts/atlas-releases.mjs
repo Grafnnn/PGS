@@ -2629,10 +2629,11 @@ const releases = {
     manifestSha256: "f7ac9a1b83c15a6c874e31e481f17808656ed9db0e4cac9fab36d40914943663"
   },
   "kislovsky-v43": {
-    release: "KISLOVSKY_V43", directory: "KISLOVSKY_V43", assetDirectory: "kislovsky-v43",
-    tag: "atlas-kislovsky-v43", archiveName: "KISLOVSKY_V43_WEB.zip",
-    bytes: 436242671, files: 3990, utf8Zip: true,
-    sha256: "31f592ab928772ad70d5a3c5814cf2c259575a7bfc8aa22554e16540af257f1b",
+    release: "KISLOVSKY_V43", directory: "KISLOVSKY_V43_DELTA", assetDirectory: "kislovsky-v43",
+    base: "kislovsky-v33", deltaArchive: true,
+    tag: "atlas-kislovsky-v43", archiveName: "KISLOVSKY_V43_DELTA.zip",
+    bytes: 40147647, files: 3990, utf8Zip: true,
+    sha256: "e27f8f660cd69207335419bc9d248e9e7da55c8ae617d8f459345f03e5381017",
     manifestSha256: "72ace9bf6a3ca6632564dc23b289b6d19e425367e6b1e865bd112c0cd86f6f03"
   },
   "kislovsky-v33-ui1": {
@@ -4409,5 +4410,5 @@ export function atlasRelease(version = "v12-18") {
   const assetDirectory = entry.assetDirectory ?? `troitsk-r25${version}`;
   const archiveName = entry.archiveName ?? `${directory}_FULL.zip`;
   return { ...entry, version, directory, root: `src/assets/project-models/${assetDirectory}`,
-    url: entry.base ? undefined : `https://github.com/Grafnnn/PGS/releases/download/${tag}/${archiveName}` };
+    url: entry.base && !entry.deltaArchive ? undefined : `https://github.com/Grafnnn/PGS/releases/download/${tag}/${archiveName}` };
 }
