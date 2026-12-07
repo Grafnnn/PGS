@@ -2628,6 +2628,13 @@ const releases = {
     sha256: "6e9c147f304387cbd7a8912b71dd1ed9af1ced1a37e429fbdf5415c954647eaa",
     manifestSha256: "f7ac9a1b83c15a6c874e31e481f17808656ed9db0e4cac9fab36d40914943663"
   },
+  "kislovsky-v33-ui1": {
+    release: "KISLOVSKY_V33_UI1", assetDirectory: "kislovsky-v33-ui1",
+    base: "kislovsky-v33", files: 3933, rebuildBaseManifest: true,
+    manifestSha256: "e1569d759f5add8e23e3332b57390a1efd712783ee571e0768582f9678c49a13",
+    manifestAppend: ["project/compact_visibility_path.css", "project/compact_visibility_path.js"],
+    overlay: ["assets/offline-manifest.js", "index.html", "project/compact_visibility_path.css", "project/compact_visibility_path.js"]
+  },
   "kislovsky-v33": {
     release: "KISLOVSKY_V33", directory: "KISLOVSKY_V33", assetDirectory: "kislovsky-v33",
     tag: "atlas-kislovsky-v33", archiveName: "KISLOVSKY_V33_WEB.zip",

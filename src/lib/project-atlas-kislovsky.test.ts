@@ -57,3 +57,25 @@ describe("Kislovsky public Atlas 33", () => {
     expect((await get33("Контроль/MANIFEST_SHA256.txt")).status).toBe(404);
   });
 });
+
+describe("Kislovsky public Atlas 33 visibility update", () => {
+  const scoped = "/model-assets/kislovsky-v33-ui1/";
+  function getUi(file: string, init?: RequestInit) {
+    const parts = file.split("/");
+    return projectAtlasR25Response(new Request("https://pgs.local" + scoped + parts.map(encodeURIComponent).join("/"), init), parts, "kislovsky-v33-ui1");
+  }
+
+  it("serves the compact path under its own URL and worker scope", async () => {
+    const entry = await getUi("index.html");
+    expect(entry.status).toBe(200);
+    const html = await entry.text();
+    expect(html).toContain('href="project/compact_visibility_path.css"');
+    expect(html).toContain('src="project/compact_visibility_path.js"');
+    const js = await getUi("project/compact_visibility_path.js", { method: "HEAD" });
+    expect(js.headers.get("etag")).toBe('"fe3ae174b44e44021fe9f4e3c5165623e68fdf0c6b41bc3cb9e6c2c263a256a6"');
+    const css = await getUi("project/compact_visibility_path.css", { method: "HEAD" });
+    expect(css.headers.get("etag")).toBe('"847ef5f284ceb1eaa58fe1995fb1124ad1b98f450caf7bcfbb2770dcd7258dcf"');
+    expect((await getUi("service-worker.js", { method: "HEAD" })).headers.get("service-worker-allowed")).toBe(scoped);
+    expect((await getUi("Контроль/MANIFEST_SHA256.txt")).status).toBe(404);
+  });
+});
