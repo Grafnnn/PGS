@@ -2628,6 +2628,14 @@ const releases = {
     sha256: "6e9c147f304387cbd7a8912b71dd1ed9af1ced1a37e429fbdf5415c954647eaa",
     manifestSha256: "f7ac9a1b83c15a6c874e31e481f17808656ed9db0e4cac9fab36d40914943663"
   },
+  "kislovsky-v46": {
+    release: "KISLOVSKY_V46", directory: "KISLOVSKY_V46_DELTA", assetDirectory: "kislovsky-v46",
+    base: "kislovsky-v33", deltaArchive: true,
+    tag: "atlas-kislovsky-v46", archiveName: "KISLOVSKY_V46_DELTA.zip",
+    bytes: 51447571, files: 4206, utf8Zip: true,
+    sha256: "8356e03a207dd4d1fa110d03e970bf535bd718c45af4edd885c2f8daabe02fd3",
+    manifestSha256: "ef3c38fae7e7bd1bfe25b23814f7b99ba93d8192dd4fd872553e26a816ea5cc2"
+  },
   "kislovsky-v43": {
     release: "KISLOVSKY_V43", directory: "KISLOVSKY_V43_DELTA", assetDirectory: "kislovsky-v43",
     base: "kislovsky-v33", deltaArchive: true,
