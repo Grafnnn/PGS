@@ -1,3 +1,5 @@
+import { TROITSK_PUBLIC_PREFIX, TROITSK_PUBLIC_SLUG } from "@/lib/troitsk-atlas-links";
+
 export type Project3dModel = {
   slug: string;
   title: string;
@@ -27,8 +29,7 @@ const troitskBuilding24Model: Project3dModel = {
   updatedAt: "23.10.2026",
   disclaimer: "Координационный атлас. 47 позиций без подтверждённого размещения. Армирование загружается отдельно по запросу. Не исполнительная съёмка и не утверждение рабочей документации.",
   assetPath: "src/assets/project-models/troitsk-r25v12-18",
-  assetBaseUrl: "/model-assets/troitsk-r25v12-18/",
-  publicUrl: "/models/troitsk-building-24#node/building"
+  publicUrl: `/models/${TROITSK_PUBLIC_SLUG}#node/building`
 };
 
 const troitskPublicModel: Project3dModel = {
@@ -37,7 +38,7 @@ const troitskPublicModel: Project3dModel = {
   revision: "V12.22.5",
   updatedAt: "27.11.2026",
   assetPath: "src/assets/project-models/troitsk-r25v12-22-5",
-  assetBaseUrl: "/model-assets/troitsk-r25v12-22-5/",
+  assetBaseUrl: TROITSK_PUBLIC_PREFIX,
   supportsWorkspaceMenuQuery: true
 };
 
@@ -169,7 +170,7 @@ const kislovskyModel: Project3dModel = {
 
 // Explicit publication allowlist. Never resolve arbitrary project IDs on a public route.
 export function getPublicProject3dModel(slug: string): Project3dModel | null {
-  if (slug === "troitsk-building-24") return troitskPublicModel;
+  if (slug === TROITSK_PUBLIC_SLUG) return troitskPublicModel;
   if (slug === "dou200") return dou200Model;
   if (slug === "zagoryanka-1500") return zagoryankaModel;
   if (slug === "goluboe-vodovod") return goluboeModel;
@@ -192,12 +193,14 @@ function normalizeProjectIdentity(project: ProjectIdentity) {
 }
 
 export function getProject3dModel(project: ProjectIdentity): Project3dModel | null {
-  if (project.id === TROITSK_PROJECT_ID) return troitskBuilding24Model;
-
   const identity = normalizeProjectIdentity(project);
-  return identity.includes("троицк") && (identity.includes("здание 24") || identity.includes("кровл"))
-    ? troitskBuilding24Model
-    : null;
+  const matchesTroitsk = project.id === TROITSK_PROJECT_ID ||
+    (identity.includes("троицк") && (identity.includes("здание 24") || identity.includes("кровл")));
+  if (!matchesTroitsk) return null;
+  return project.id ? {
+    ...troitskBuilding24Model,
+    assetBaseUrl: project3dModelViewerUrl(project.id) + "/assets/"
+  } : troitskBuilding24Model;
 }
 
 export function project3dModelViewerUrl(projectId: string, revision?: string) {

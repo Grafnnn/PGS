@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { projectAtlasR25Response } from "./project-atlas-r25-response";
 import { getPublicProject3dModel, getProject3dModel } from "./project-3d-model";
+import { TROITSK_PUBLIC_SLUG } from "./troitsk-atlas-links";
 import { GET, HEAD } from "@/app/model-assets/goluboe-vodovod-r1-2-terrain-snapshot/[...asset]/route";
 
 const base = "https://pgs.local/model-assets/goluboe-vodovod-r1-2-terrain-snapshot/";
@@ -21,7 +22,7 @@ describe("Goluboe public atlas and sealed R1.2 Terrain Snapshot", () => {
       revision: "R1.18.5", assetBaseUrl: "/model-assets/goluboe-vodovod-r1-18-5/", publicUrl: "/models/goluboe-vodovod#node/building"
     });
     expect(getPublicProject3dModel("dou200")?.revision).toBe("R1.27");
-    expect(getPublicProject3dModel("troitsk-building-24")?.revision).toBe("V12.22.5");
+    expect(getPublicProject3dModel(TROITSK_PUBLIC_SLUG)?.revision).toBe("V12.22.5");
     expect(getPublicProject3dModel("zagoryanka-1500")?.revision).toBe("R1.0");
     expect(getProject3dModel({ id: "goluboe-vodovod" })).toBeNull();
     expect(getPublicProject3dModel("goluboe")).toBeNull();

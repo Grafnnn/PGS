@@ -91,19 +91,20 @@ describe("legacy atlas links", () => {
       expect(connect).toContain(href.origin + "/model-assets/" + version + "/");
     }
   });
-  it.each(LEGACY_ATLAS_RELEASES)("redirects %s entry links without losing query or element hash", (release) => {
-    for (const suffix of ["", "/", "/index.html"]) {
-      const source = url(`/model-assets/${release}${suffix}?embed=monolith-v1#scope=BUILDING&id=ALBUM2%3A%3AVS01_BR`);
-      const target = legacyAtlasDestination(source)!;
-      expect(target.pathname).toBe(current + "index.html");
-      expect(target.search).toBe(source.search);
-      expect(target.hash).toBe(source.hash);
+  it.each([...LEGACY_ATLAS_RELEASES, ...["18", "20", "21", "22", "22-1", "22-2", "22-3", "22-4", "22-5"].map(rev => "troitsk-r25v12-" + rev)])(
+    "retires Troitsk %s without a redirect, including PDF and JS URLs", (release) => {
+      for (const name of ["", "/", "/index.html", "/albums/AS2_last_full.pdf", "/assets/prototype.js", "/MANIFEST.json"]) {
+        const source = url(`/model-assets/${release}${name}?embed=monolith-v1#node/building`);
+        expect(legacyAtlasDestination(source)).toBeNull();
+        for (const method of ["GET", "HEAD"]) {
+          const response = middleware(new NextRequest(source, { method, headers: { Range: "bytes=0-4" } }));
+          expect(response.status).toBe(410);
+          expect(response.headers.get("cache-control")).toBe("no-store");
+          expect(response.headers.has("location")).toBe(false);
+        }
+      }
     }
-  });
-  it.each(["library.html", "catalogue.html", "drawing.html?sheet=98", "documents/REV07_L1_MU2_PASSPORT.html",
-    "START_HERE.html", "albums/AS2_last_full.pdf", "assets/prototype.js", "CURRENT_RELEASE.json", "images/drawing.png"])("replaces every retired resource with the current entry: %s", (name) => {
-    expect(legacyAtlasDestination(url(old + name))!.pathname).toBe(current + "index.html");
-  });
+  );
   it.each(LEGACY_DOU_ATLAS_RELEASES)("redirects retired %s only to DOU200, keeping query and hash", (release) => {
     for (const suffix of ["", "/", "/index.html", "/library.html", "/catalogue.html", "/albums/2025_N252-R-GP_chast2.pdf", "/assets/atlas-status.js"]) {
       const source = url(`/model-assets/${release}${suffix}?q=roof#source`);
@@ -140,7 +141,7 @@ describe("legacy atlas links", () => {
     expect(legacyAtlasDestination(url(path))).toBeNull();
   });
   it("returns uncached GET/HEAD redirects, without sessions or open redirects", () => {
-    for (const prefix of [old, ...LEGACY_DOU_ATLAS_RELEASES.map(release => `/model-assets/${release}/`)]) for (const method of ["GET", "HEAD"]) {
+    for (const prefix of [...LEGACY_DOU_ATLAS_RELEASES.map(release => `/model-assets/${release}/`)]) for (const method of ["GET", "HEAD"]) {
       const response = middleware(new NextRequest(url(prefix + "index.html?next=https://elsewhere.test"), { method }));
       expect(response.status).toBe(307);
       expect(response.headers.get("cache-control")).toBe("no-store");
@@ -185,34 +186,33 @@ describe("legacy atlas links", () => {
     expect(worker.status).toBe(200);
     expect(worker.headers.get("cache-control")).toBe("no-store");
   });
-  it("retires only the requested legacy worker and migrates its pages, not other clients", async () => {
-    const listeners: Record<string, (event: { waitUntil: (p: Promise<unknown>) => void }) => void> = {};
-    const own = { url: url(old + "catalogue.html?q=roof#item").href, navigate: vi.fn() };
-    const other = { url: url("/projects").href, navigate: vi.fn() };
-    const active = { url: url(current + "index.html").href, navigate: vi.fn() };
-    const unregister = vi.fn();
-    const claim = vi.fn();
-    const skipWaiting = vi.fn();
-    runInNewContext(legacyAtlasWorker(url(old + "service-worker.js"))!, {
-      URL, Response, self: { location: url(old), skipWaiting, registration: { unregister },
-        clients: { claim, matchAll: async () => [own, other, active] },
-        addEventListener: (name: string, fn: typeof listeners[string]) => { listeners[name] = fn; } }
-    });
-    let pending: Promise<unknown> = Promise.resolve();
-    const event = { waitUntil: (p: Promise<unknown>) => { pending = p; } };
-    listeners.install(event); await pending;
-    listeners.activate(event); await pending;
-    expect(skipWaiting).toHaveBeenCalledOnce();
-    expect(claim).toHaveBeenCalledOnce();
-    expect(own.navigate).toHaveBeenCalledWith(url(current + "index.html?q=roof#item").href);
-    expect(other.navigate).not.toHaveBeenCalled();
-    expect(active.navigate).not.toHaveBeenCalled();
-    expect(unregister).toHaveBeenCalledOnce();
-    expect(legacyAtlasWorker(url(current + "service-worker.js"))).toBeNull();
-    const response = middleware(new NextRequest(url(old + "service-worker.js")));
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(response.headers.get("content-type")).toContain("javascript");
-  });
+  it.each([old, current, "/model-assets/troitsk-r25v12-22-5/"])(
+    "replaces the Troitsk worker only within its old scope: %s", async (prefix) => {
+      const listeners: Record<string, (event: { waitUntil: (p: Promise<unknown>) => void }) => void> = {};
+      const unregister = vi.fn();
+      const claim = vi.fn();
+      const skipWaiting = vi.fn();
+      const script = url(prefix + "service-worker.js");
+      const response = middleware(new NextRequest(script));
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(response.headers.get("service-worker-allowed")).toBe(prefix);
+      expect(response.headers.has("location")).toBe(false);
+      expect(legacyAtlasWorker(script)).toBeNull();
+      runInNewContext(await response.text(), {
+        self: { skipWaiting, registration: { unregister }, clients: { claim },
+          addEventListener: (name: string, fn: typeof listeners[string]) => { listeners[name] = fn; } }
+      });
+      let pending: Promise<unknown> = Promise.resolve();
+      const event = { waitUntil: (p: Promise<unknown>) => { pending = p; } };
+      listeners.install(event); await pending;
+      listeners.activate(event); await pending;
+      expect(skipWaiting).toHaveBeenCalledOnce();
+      expect(claim).toHaveBeenCalledOnce();
+      expect(unregister).toHaveBeenCalledOnce();
+      expect(listeners.fetch).toBeUndefined();
+    }
+  );
   it.each(LEGACY_DOU_ATLAS_RELEASES)("retires %s worker without moving Troitsk or other DOU clients", async (release) => {
     const retired = `/model-assets/${release}/`;
     const listeners: Record<string, (event: { waitUntil(p: Promise<unknown>): void }) => void> = {};

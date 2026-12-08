@@ -1,5 +1,6 @@
 import { getPublicProject3dModel } from "@/lib/project-3d-model";
 import { projectModelResponse } from "@/lib/project-model-response";
+import { TROITSK_PUBLIC_SLUG, TROITSK_RETIRED_SHARE_SLUG } from "@/lib/troitsk-atlas-links";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +39,11 @@ function appendWorkspaceMenuParams(input: URLSearchParams, target: URLSearchPara
 }
 
 export async function GET(request: Request, { params }: { params: { slug: string } }) {
+  if (params.slug === TROITSK_RETIRED_SHARE_SLUG) {
+    return new Response(request.method === "HEAD" ? null : "This Atlas link has been retired.", {
+      status: 410, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" }
+    });
+  }
   const model = getPublicProject3dModel(params.slug);
   if (!model) return new Response("3D model not found", { status: 404 });
   const response = await projectModelResponse(request, model, "public");
@@ -45,7 +51,7 @@ export async function GET(request: Request, { params }: { params: { slug: string
   const fieldPilot = params.slug === "goluboe-vodovod-field-pilot";
   const goluboe = params.slug === "goluboe-vodovod" || fieldPilot;
   const workspaceMenu = model.supportsWorkspaceMenuQuery &&
-    (goluboe || params.slug === "troitsk-building-24" || params.slug === "kislovsky");
+    (goluboe || params.slug === TROITSK_PUBLIC_SLUG || params.slug === "kislovsky");
   if (!goluboe && !workspaceMenu) return response;
 
   const input = new URL(request.url);

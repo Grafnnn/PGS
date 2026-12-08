@@ -4,6 +4,7 @@ import { runInNewContext } from "node:vm";
 import { gunzipSync } from "node:zlib";
 import { projectAtlasR25Response } from "./project-atlas-r25-response";
 import { getPublicProject3dModel, getProject3dModel } from "./project-3d-model";
+import { TROITSK_PUBLIC_PREFIX, TROITSK_PUBLIC_SLUG } from "./troitsk-atlas-links";
 import { legacyAtlasDestination, legacyAtlasWorker } from "./project-atlas-legacy";
 import { GET, HEAD } from "@/app/model-assets/dou200-r1-27/[...asset]/route";
 
@@ -18,7 +19,7 @@ function decode(text: string, key: string) {
 describe("independent DOU200 public website", () => {
   it("keeps project aliases, roots and revisions separate", () => {
     expect(getPublicProject3dModel("dou200")).toMatchObject({ revision: "R1.27", assetBaseUrl: "/model-assets/dou200-r1-27/" });
-    expect(getPublicProject3dModel("troitsk-building-24")).toMatchObject({ revision: "V12.22.5", assetBaseUrl: "/model-assets/troitsk-r25v12-22-5/" });
+    expect(getPublicProject3dModel(TROITSK_PUBLIC_SLUG)).toMatchObject({ revision: "V12.22.5", assetBaseUrl: TROITSK_PUBLIC_PREFIX });
     expect(getProject3dModel({ id: "cmteg9g33000for4oc06rko5a" })?.revision).toBe("V12.18");
     expect(getProject3dModel({ name: "ДОУ 200" })).toBeNull(); // No inferred private project assignment.
     expect(legacyAtlasDestination(new URL(base + "index.html"))).toBeNull();

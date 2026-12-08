@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { legacyAtlasDestination, legacyAtlasWorker } from "@/lib/project-atlas-legacy";
+import { legacyAtlasDestination, legacyAtlasWorker, retiredTroitskAtlasResponse } from "@/lib/project-atlas-legacy";
 
 export function middleware(request: NextRequest) {
   if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.next();
   const url = new URL(request.url);
+  const retiredTroitsk = retiredTroitskAtlasResponse(request, url);
+  if (retiredTroitsk) return retiredTroitsk;
   const target = legacyAtlasDestination(url);
   if (target) {
     const response = NextResponse.redirect(target, 307);

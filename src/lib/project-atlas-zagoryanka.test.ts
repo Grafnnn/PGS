@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { projectAtlasR25Response } from "./project-atlas-r25-response";
 import { getPublicProject3dModel, getProject3dModel, getProjectAtlasUrl } from "./project-3d-model";
+import { TROITSK_PUBLIC_SLUG } from "./troitsk-atlas-links";
 import { GET, HEAD } from "@/app/model-assets/zagoryanka-1500-r1-0/[...asset]/route";
 
 const base = "https://pgs.local/model-assets/zagoryanka-1500-r1-0/";
@@ -19,7 +20,7 @@ describe("independent Zagoryanka R1.0 publication", () => {
   it("adds only the explicit public alias and preserves existing project assignments", () => {
     expect(getPublicProject3dModel("zagoryanka-1500")).toMatchObject({ revision: "R1.0", assetBaseUrl: "/model-assets/zagoryanka-1500-r1-0/" });
     expect(getPublicProject3dModel("dou200")?.revision).toBe("R1.27");
-    expect(getPublicProject3dModel("troitsk-building-24")?.revision).toBe("V12.22.5");
+    expect(getPublicProject3dModel(TROITSK_PUBLIC_SLUG)?.revision).toBe("V12.22.5");
     expect(getProject3dModel({ id: "zagoryanka-1500" })).toBeNull();
     expect(getPublicProject3dModel("goluboe")).toBeNull();
   });
