@@ -85,10 +85,11 @@ function loadIndex(version: AtlasVersion, root: string) {
   return indexes.get(version)!;
 }
 
-export async function projectAtlasR25Response(request: Request, segments: string[], version: AtlasVersion = "v12-18") {
+export async function projectAtlasR25Response(request: Request, segments: string[], version: AtlasVersion = "v12-18",
+  options: { urlPrefix?: string; private?: boolean } = {}) {
   const directory = atlasDirectories[version];
   if (!directory) return new Response("Not found", { status: 404 });
-  const prefix = `/model-assets/${directory}/`;
+  const prefix = options.urlPrefix ?? `/model-assets/${directory}/`;
   const root = path.join(process.cwd(), `src/assets/project-models/${directory}`);
   if (segments.some(s => !s || s === "." || s === ".." || /[\\/\x00-\x1f]/.test(s))) return new Response("Not found", { status: 404 });
   const name = segments.join("/");
@@ -100,11 +101,12 @@ export async function projectAtlasR25Response(request: Request, segments: string
     const localFonts = rendersBarashiGLB || version === "barashi-r1-0-1" || version === "barashi-r1-0" || version === "proizvodstvenny-korpus-r1-4-1" || version === "proizvodstvenny-korpus-r1-4" || version === "proizvodstvenny-korpus-r1-3-1" || version === "proizvodstvenny-korpus-r1-3" || version === "proizvodstvenny-korpus-r1-2" || version === "proizvodstvenny-korpus-r1-1" || version === "proizvodstvenny-korpus-r1-0-1" || version === "proizvodstvenny-korpus-r1-0" || version === "v12-20" || version === "v12-21" || version === "v12-22" || version === "v12-22-1" || version === "v12-22-2" || version === "v12-22-3" || version === "v12-22-4" || version === "v12-22-5" || version === "goluboe-vodovod-r1-2-terrain-snapshot" || version === "goluboe-vodovod-r1-2-field-pilot-01" || version === "goluboe-vodovod-r1-2-field-pilot-02" || version === "goluboe-vodovod-r1-2-field-pilot-02-ux-01" || version === "goluboe-vodovod-r1-3" || version === "goluboe-vodovod-r1-4" || version === "goluboe-vodovod-r1-5" || version === "goluboe-vodovod-r1-6" || version === "goluboe-vodovod-r1-7" || version === "goluboe-vodovod-r1-8" || version === "goluboe-vodovod-r1-9" || version === "goluboe-vodovod-r1-10" || version === "goluboe-vodovod-r1-11" || version === "goluboe-vodovod-r1-12" || version === "goluboe-vodovod-r1-13" || version === "goluboe-vodovod-r1-13-1" || version === "goluboe-vodovod-r1-13-2" || version === "goluboe-vodovod-r1-15" || version === "goluboe-vodovod-r1-16" || version === "goluboe-vodovod-r1-16-1" || version === "goluboe-vodovod-r1-17" || version === "goluboe-vodovod-r1-17-1" || version === "goluboe-vodovod-r1-17-2" || version === "goluboe-vodovod-r1-18" || version === "goluboe-vodovod-r1-18-1" || version === "goluboe-vodovod-r1-18-2" || version === "goluboe-vodovod-r1-18-3" || version === "goluboe-vodovod-r1-18-4" || version === "goluboe-vodovod-r1-18-5" || version === "stolarny-r0-3" || version === "stolarny-r0-4" || version === "stolarny-r0-4-1";
     const headers = new Headers({
       "Content-Type": localFonts && name.startsWith("assets/fonts/") && name.endsWith(".woff2") ? "font/woff2" : asset.contentType,
-      "Cache-Control": name === "service-worker.js" || name.endsWith(".html") ? "public, no-cache" : "public, max-age=31536000, immutable",
+      "Cache-Control": options.private ? "private, no-store" : name === "service-worker.js" || name.endsWith(".html") ? "public, no-cache" : "public, max-age=31536000, immutable",
       "ETag": `"${asset.sha256}"`, "Vary": "Accept-Encoding",
-      "Access-Control-Allow-Origin": "*", "Referrer-Policy": "no-referrer",
+      "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow"
     });
+    if (!options.private) headers.set("Access-Control-Allow-Origin", "*");
     const locations = [...new Set([new URL(request.url).origin, "https://pgs-frankfurt.onrender.com"])].map(host => host + prefix).join(" ");
     if (name.endsWith(".html") || name === "service-worker.js") {
       const panikadilo = version === "barashi-panikadilo-99-3" || version === "barashi-panikadilo-99-3-touch1" ||

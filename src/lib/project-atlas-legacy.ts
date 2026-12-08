@@ -8,24 +8,47 @@ export const LEGACY_ATLAS_RELEASES = [
 
 export const LEGACY_DOU_ATLAS_RELEASES = ["dou200-r1-7", "dou200-r1-21", "dou200-r1-23", "dou200-r1-24", "dou200-r1-25", "dou200-r1-26"];
 export const LEGACY_GOLUBOE_ATLAS_RELEASES = ["goluboe-vodovod-r1-1", "goluboe-vodovod-r1-2", "goluboe-vodovod-r1-2-final154", "goluboe-vodovod-r1-2-excavations", "goluboe-vodovod-r1-2-up1-profile", "goluboe-vodovod-r1-2-sections", "goluboe-vodovod-r1-2-profile-3d", "goluboe-vodovod-r1-2-mobile-fit", "goluboe-vodovod-r1-2-terrain-depth"];
-// Retired Troitsk links keep V12.18 independently of the public alias.
-const troitskPrefix = "/model-assets/troitsk-r25v12-18/";
 const douPrefix = getPublicProject3dModel("dou200")!.assetBaseUrl!;
 // Retired release links keep their snapshot independently of the main alias.
 const goluboeSnapshotPrefix = "/model-assets/goluboe-vodovod-r1-2-terrain-snapshot/";
 
-function legacyPath(url: URL) {
+function atlasPath(url: URL) {
   let pathname: string;
   try { pathname = decodeURIComponent(url.pathname); } catch { return null; }
   const match = /^\/model-assets\/([^/]+)(?:\/(.*))?$/.exec(pathname);
   if (!match) return null;
-  const currentPrefix = LEGACY_ATLAS_RELEASES.includes(match[1]) ? troitskPrefix
-    : LEGACY_DOU_ATLAS_RELEASES.includes(match[1]) ? douPrefix
-    : LEGACY_GOLUBOE_ATLAS_RELEASES.includes(match[1]) ? goluboeSnapshotPrefix : null;
-  if (!currentPrefix) return null;
   const name = match[2] || "";
   if (name && name.split("/").some(part => !part || part === "." || part === ".." || /[\\\x00-\x1f]/.test(part))) return null;
-  return { prefix: `/model-assets/${match[1]}/`, name, currentPrefix };
+  return { release: match[1], prefix: `/model-assets/${match[1]}/`, name };
+}
+
+function legacyPath(url: URL) {
+  const asset = atlasPath(url);
+  if (!asset) return null;
+  const currentPrefix = LEGACY_DOU_ATLAS_RELEASES.includes(asset.release) ? douPrefix
+    : LEGACY_GOLUBOE_ATLAS_RELEASES.includes(asset.release) ? goluboeSnapshotPrefix : null;
+  return currentPrefix ? { ...asset, currentPrefix } : null;
+}
+
+export function retiredTroitskAtlasResponse(request: Request, url: URL) {
+  const asset = atlasPath(url);
+  if (!asset || !/^troitsk-(?:r25v\d|b24-)/.test(asset.release)) return null;
+  const head = request.method === "HEAD";
+  const headers = new Headers({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" });
+  if (asset.name === "service-worker.js") {
+    headers.set("Content-Type", "text/javascript; charset=utf-8");
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("Service-Worker-Allowed", asset.prefix);
+    // Replace only this old worker, with no redirect or cached model response.
+    return new Response(head ? null : `
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  await self.clients.claim();
+  await self.registration.unregister();
+})()));
+`, { headers });
+  }
+  return new Response(head ? null : "This Atlas link has been retired.", { status: 410, headers });
 }
 
 export function legacyAtlasDestination(url: URL): URL | null {

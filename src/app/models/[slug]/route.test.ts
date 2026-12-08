@@ -7,9 +7,10 @@ vi.mock("@/lib/prisma", () => ({ prisma: { project: { findUnique: mocks.find } }
 import { GET } from "./route";
 import { GET as privateGET } from "@/app/api/projects/[projectId]/model-viewer/route";
 import * as projectModels from "@/lib/project-3d-model";
+import { TROITSK_PUBLIC_PREFIX, TROITSK_PUBLIC_SLUG, TROITSK_RETIRED_SHARE_SLUG } from "@/lib/troitsk-atlas-links";
 
 const nextGoluboe = "/model-assets/goluboe-vodovod-r1-18-5/";
-const nextTroitsk = "/model-assets/troitsk-r25v12-22-5/";
+const nextTroitsk = TROITSK_PUBLIC_PREFIX;
 const goluboeIndex = nextGoluboe + "index.html";
 
 async function workspaceRedirect(slug: string, params: string, fixturePrefix?: string, enabled = true) {
@@ -66,7 +67,7 @@ describe("Atlas workspace menu deep links", () => {
   it.each([
     ["goluboe-vodovod", "/model-assets/goluboe-vodovod-r1-17-2/"],
     ["goluboe-vodovod-field-pilot", "/model-assets/goluboe-vodovod-r1-17-2/"],
-    ["troitsk-building-24", "/model-assets/troitsk-r25v12-21/"]
+    [TROITSK_PUBLIC_SLUG, "/model-assets/troitsk-r25v12-21/"]
   ])("drops new parameters on the pre-workspace release of %s", async (slug, prefix) => {
     const response = await workspaceRedirect(slug, "aws=registry&awsTab=elements", prefix, false);
     expect(response.status).toBe(307);
@@ -76,7 +77,7 @@ describe("Atlas workspace menu deep links", () => {
   it.each([
     ["goluboe-vodovod", nextGoluboe],
     ["goluboe-vodovod-field-pilot", nextGoluboe],
-    ["troitsk-building-24", nextTroitsk]
+    [TROITSK_PUBLIC_SLUG, nextTroitsk]
   ])("forwards only approved menu panels and tabs on an opted-in %s", async (slug, prefix) => {
     for (const workspace of ["plans", "drawings", "registry"]) {
       const response = await workspaceRedirect(slug, `aws=${workspace}&next=https://elsewhere.test`);
@@ -99,7 +100,7 @@ describe("Atlas workspace menu deep links", () => {
     ["aws=registry&awsTab=unknown", "?aws=registry"],
     ["aws=registry&awsTab=..%2Fspecification", "?aws=registry"]
   ])("rejects unsupported or misplaced menu values: %s", async (query, search) => {
-    const response = await workspaceRedirect("troitsk-building-24", query);
+    const response = await workspaceRedirect(TROITSK_PUBLIC_SLUG, query);
     expect(response.headers.get("location")).toBe(`${nextTroitsk}index.html${search}`);
   });
 
@@ -113,7 +114,7 @@ describe("Atlas workspace menu deep links", () => {
   });
 
   it("retains the public Troitsk embed when opening a workspace panel", async () => {
-    const response = await workspaceRedirect("troitsk-building-24",
+    const response = await workspaceRedirect(TROITSK_PUBLIC_SLUG,
       "embed=monolith-v1&aws=drawings#node/building");
     expect(response.headers.get("location")).toBe(`${nextTroitsk}index.html?embed=monolith-v1&aws=drawings`);
   });
@@ -127,8 +128,8 @@ describe("Atlas workspace menu deep links", () => {
 
 describe("Atlas V11 publication", () => {
   beforeEach(() => vi.clearAllMocks());
-  it("preserves the public alias without sessions or project lookups", async () => {
-    const response = await GET(new Request("https://pgs.local/models/troitsk-building-24"), { params: { slug: "troitsk-building-24" } });
+  it("opens only the new public alias without sessions or project lookups", async () => {
+    const response = await GET(new Request("https://pgs.local/models/" + TROITSK_PUBLIC_SLUG), { params: { slug: TROITSK_PUBLIC_SLUG } });
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(nextTroitsk + "index.html");
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -137,8 +138,16 @@ describe("Atlas V11 publication", () => {
     expect(mocks.find).not.toHaveBeenCalled();
     expect(mocks.readFile).not.toHaveBeenCalled();
   });
+  it.each(["GET", "HEAD"])("retires the old public share instead of disclosing the new address (%s)", async (method) => {
+    const response = await GET(new Request("https://pgs.local/models/" + TROITSK_RETIRED_SHARE_SLUG + "?embed=monolith-v1", { method }),
+      { params: { slug: TROITSK_RETIRED_SHARE_SLUG } });
+    expect(response.status).toBe(410);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.has("location")).toBe(false);
+    expect(mocks.access).not.toHaveBeenCalled();
+  });
   it("retains public Troitsk embed without changing the protected release", async () => {
-    const response = await GET(new Request("https://pgs.local/models/troitsk-building-24?embed=monolith-v1#node/building"), { params: { slug: "troitsk-building-24" } });
+    const response = await GET(new Request(`https://pgs.local/models/${TROITSK_PUBLIC_SLUG}?embed=monolith-v1#node/building`), { params: { slug: TROITSK_PUBLIC_SLUG } });
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(nextTroitsk + "index.html?embed=monolith-v1");
     expect(mocks.access).not.toHaveBeenCalled();
@@ -206,7 +215,7 @@ describe("Atlas V11 publication", () => {
     const response = await GET(new Request(`https://pgs.local/models/goluboe-vodovod?pdLocate=${encodeURIComponent(value)}&pdCard=1`), { params: { slug: "goluboe-vodovod" } });
     expect(response.headers.get("location")).toBe(goluboeIndex);
   });
-  it.each(["troitsk-building-24", "dou200", "zagoryanka-1500"])("does not retain Goluboe locate flags on %s", async (slug) => {
+  it.each([TROITSK_PUBLIC_SLUG, "dou200", "zagoryanka-1500"])("does not retain Goluboe locate flags on %s", async (slug) => {
     const response = await GET(new Request(`https://pgs.local/models/${slug}?pdLocate=up1&pdSoil=1&pdExc=kv1&pdProfile=1&pdFrom=0&pdTo=45`), { params: { slug } });
     expect(response.headers.get("location")).not.toContain("?");
   });
@@ -272,7 +281,7 @@ describe("Atlas V11 publication", () => {
     mocks.find.mockResolvedValue({ id: "cmteg9g33000for4oc06rko5a" });
     const response = await privateGET(new Request("https://pgs.local/api/model?embed=monolith-v1&aws=registry&awsTab=elements"), { params: { projectId: "cmteg9g33000for4oc06rko5a" } });
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("/model-assets/troitsk-r25v12-18/index.html?embed=monolith-v1");
+    expect(response.headers.get("location")).toBe("/api/projects/cmteg9g33000for4oc06rko5a/model-viewer/assets/index.html?embed=monolith-v1");
     expect(mocks.access).toHaveBeenCalledWith("cmteg9g33000for4oc06rko5a", "view");
   });
 });
